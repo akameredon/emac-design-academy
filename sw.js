@@ -1,0 +1,8 @@
+// Offline play: network first, cache as the fallback.
+const CACHE = 'emac-v2';
+const FILES = ['./', 'index.html', 'css/app.css', 'icon.svg', 'manifest.webmanifest', ...['lessons', 'story', 'share', 'judge', 'season', 'bosses', 'fx', 'app', 'studio', 'world'].map(n => `js/${n}.js`)];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+});

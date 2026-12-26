@@ -25,3 +25,12 @@ input[type=range]{width:100%}
 .flyer *{transition:all .8s cubic-bezier(.3,1.4,.5,1)}
 .ctl{display:flex;gap:6px;align-items:center;margin-top:6px}.ctl span{width:28px;font-size:20px}.ctl button{flex:1;padding:8px 4px;font-size:13px}
 
+.hero{text-align:center;padding:30px 14px;position:relative;overflow:hidden;background:linear-gradient(135deg,#3a1c71,#d76d77 60%,#ffaf7b);background-size:200% 200%;animation:sky 8s ease infinite alternate}
+.hero h1{font-size:40px;line-height:1.05;margin:8px 0}@keyframes sky{to{background-position:100% 100%}}
+.float{position:absolute;top:16px;left:18px;font-size:34px;animation:bob 3s ease-in-out infinite alternate}.float.b{left:auto;right:18px;top:60px;animation-delay:1s}.float.c{top:auto;bottom:90px;animation-delay:2s}
+@keyframes bob{to{transform:translateY(22px) rotate(14deg)}}
+.stage{text-align:center;min-height:460px}.prop{font-size:44px;margin-top:18px;animation:bob 2s ease-in-out infinite alternate}.face{font-size:120px}
+.bubble{background:#fff;color:#14142b;border-radius:18px;padding:12px;min-height:100px}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;text-align:center;font-size:26px}.map small{display:block;font-size:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sw{border:2px solid #a9adcf}

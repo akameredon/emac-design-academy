@@ -51,36 +51,15 @@ function say(text) {
   });
 }
 
-const episodeCard = () => `<div class="card step"><div class="big">${Story.HERO.face}📱</div><div style="flex:1"><b>Episode 1: Lights Off</b><div class="m">${Story.HERO.intro}</div></div><button class="g" onclick="episode()">▶️</button></div>`;
-
-function episode() {
-  stop(); const first = Story.EPISODE_1[0];
-  $('#v').innerHTML = `<div class="card" style="text-align:center"><button class="ghost" style="float:left" onclick="show('learn')">←</button><b>Episode 1: Lights Off</b>
-    <div style="clear:both;padding-top:14px"><div id="prop" style="font-size:44px">${first[3]}</div><div id="face" style="font-size:110px">${first[0]}</div><b id="who">${first[1]}</b><p id="line" style="min-height:66px;margin-top:6px"></p></div>
-    <div class="bar"><i id="p" style="width:0"></i></div><button onclick="playEpisode()">▶️ Play with voice</button></div>`;
-  scrollTo(0, 0);
-}
-async function playEpisode() {
-  stop(); const me = run;
-  for (let i = 0; i < Story.EPISODE_1.length; i++) {
-    const [face, who, line, prop] = Story.EPISODE_1[i];
-    $('#face').textContent = face; $('#who').textContent = who; $('#line').textContent = line; $('#prop').textContent = prop;
-    $('#face').animate([{ transform: 'scale(.6) rotate(-8deg)' }, { transform: 'scale(1)' }], 400);
-    $('#p').style.width = (i + 1) / Story.EPISODE_1.length * 100 + '%';
-    await say(line); if (me !== run) return;
-  }
-  project(0, true); // action straight after the video
-}
-
 let track = 0;
 const V = {
   learn() {
-    if (!S.paid) return episodeCard() + `<div class="card" style="text-align:center"><div style="font-size:70px">🎟️</div><h2>₦${N(A.ENTRY_FEE)} once</h2>
+    if (!S.paid) return `<div class="card" style="text-align:center"><div style="font-size:70px">🎟️</div><h2>₦${N(A.ENTRY_FEE)} once</h2>
       <p>🎬 500 lessons · 🛠️ 500 projects</p><p class="m">Paid work only after ${A.PROJECTS_TO_UNLOCK} projects, and only when a client pays. Not guaranteed.</p>
       <div class="row" style="justify-content:center"><button class="g" onclick="S.paid=true;show('learn')">Simulate payment (demo)</button></div></div>`;
     const list = A.lessons.filter(l => l.client === track);
     const next = A.lessons.find(l => !S.pass.includes(l.id));
-    return episodeCard() + `<div class="card">📁 <b>${S.pass.length}</b>/500<div class="bar"><i style="width:${S.pass.length / 5}%"></i></div>
+    return `<div class="card">📁 <b>${S.pass.length}</b>/500<div class="bar"><i style="width:${S.pass.length / 5}%"></i></div>
       ${next ? `<button class="g" onclick="lesson(${next.id})">▶️ Continue</button>` : '🏆'}</div>
       <div class="row" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px">${A.CLIENTS.map((c, i) => `<button class="ghost ${i === track ? 'on' : ''}" aria-label="${c[1]}" style="font-size:24px" onclick="track=${i};show('learn')">${c[0]}</button>`).join('')}</div>
       <p style="margin-bottom:8px"><b>${A.CLIENTS[track][1]}</b></p><div class="grid">${list.map(l => `<button class="tile" onclick="lesson(${l.id})"><div class="big">${l.icon}</div><b>${l.name}</b><div>${S.pass.includes(l.id) ? '✅' : S.done.includes(l.id) ? '⭐' : '▶️'}</div></button>`).join('')}</div>`;
@@ -107,12 +86,12 @@ const V = {
   }
 };
 function show(t) {
-  stop(); $('#v').innerHTML = V[t](); [...$('#nav').children].forEach(b => b.classList.toggle('sel', b.dataset.t === t));
+  stop(); if (typeof stopBattle === 'function') stopBattle(); $('#v').innerHTML = V[t](); [...$('#nav').children].forEach(b => b.classList.toggle('sel', b.dataset.t === t));
   if (t === 'laptop') loan(); save(); scrollTo(0, 0);
 }
 
 function lesson(id) {
-  stop(); const l = A.lessons[id];
+  stop(); stopBattle(); const l = A.lessons[id];
   $('#v').innerHTML = `<div class="card"><button class="ghost" onclick="show('learn')">←</button> <b>${l.icon} ${l.title}</b>
     <div id="fly" class="flyer" style="margin-top:8px"></div><div class="bar"><i id="p" style="width:0"></i></div>
     <div class="row"><button onclick="play(${id})">▶️ Play with voice</button><button class="ghost" onclick="stop()">⏹</button><button class="ghost" onclick="$('#cc').hidden=!$('#cc').hidden">CC</button><button class="g" id="go" ${S.done.includes(id) ? '' : 'disabled'} onclick="project(${id})">🛠️ Project</button></div>
@@ -150,6 +129,7 @@ function pick(k, i) {
 }
 function grade() {
   const r = A.check(current, P);
+  if (typeof sfx === 'function') sfx(r.every(x => x.ok) ? 'win' : 'lose');
   $('#res').textContent = r.map(x => A.CONTROLS[x.key][0] + (x.ok ? '✔' : '✖')).join(' ');
   const passed = r.every(x => x.ok);
   $('#react').innerHTML = `<b>${passed ? '😲' : '🧐'} Oga Revision:</b> ${Story.reaction(passed, current.id + tries++)}`;
@@ -173,7 +153,3 @@ function loan() {
   $('#lp').textContent = N(price); $('#lj').textContent = jobs; $('#lr').textContent = keep;
   $('#lt').textContent = '₦' + N(net - pay) + ' /month'; $('#lm').textContent = Math.ceil(price / pay) + ' months';
 }
-[['learn', '🎬', 'Learn'], ['jobs', '💼', 'Jobs'], ['levels', '🪜', 'Levels'], ['laptop', '💻', 'Laptop']].forEach(([t, i, n]) => {
-  const b = document.createElement('button'); b.dataset.t = t; b.innerHTML = i + '<small>' + n + '</small>'; b.onclick = () => show(t); $('#nav').append(b);
-});
-show('learn');

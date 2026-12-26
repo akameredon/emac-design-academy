@@ -5,9 +5,14 @@ client jobs, levels and a laptop loan calculator.
 
 Run: open `index.html` in a browser. Test: `node --test` (Node 18+).
 
-## Story and sharing
-Episode 1 (`js/story.js`) is a free tragic comedy that leads straight into a challenge. Passing any project
-gives a downloadable image and a caption to post. Episode 2 is not written yet.
+## What is inside
+- Story season: 5 tragic-comedy episodes, English or Pidgin, with choices (`js/season.js`)
+- Design Studio: drag, style, export PNG, save to a portfolio (`js/studio.js`)
+- The Judge: rule-based scoring for brief, contrast, margins, collisions, hierarchy, alignment, restraint (`js/judge.js`). It is not AI and cannot judge taste.
+- 4 timed client battles, XP, ranks, badges, skill map, sound effects
+- Offline use once hosted on https (`sw.js`)
+
+The Pidgin lines need checking by a fluent speaker.
 
 ## The 500 lessons
 They are **generated from templates**: 25 design skills × 20 client types (`js/lessons.js`).
