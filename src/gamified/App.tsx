@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { OpenUiTutorPreview } from './OpenUiTutor';
+import { VisualLessonPlayer } from './VisualLessonPlayer';
 
 const DesignScene = lazy(() => import('./DesignScene'));
 
@@ -165,21 +166,7 @@ export default function App() {
             </div>
           </section>
 
-          <section className="module-detail glass-panel">
-            <div className="detail-copy">
-              <div className="section-overline">{current.tag}</div>
-              <h2>{current.title}</h2>
-              <p>{current.lesson}</p>
-              <div className="example-block"><span>VISUAL BRIEF EXAMPLE</span><p>{current.example}</p></div>
-              <div className="task-block"><span>YOUR PRACTICE</span><strong>{current.task}</strong></div>
-              <div className="detail-actions">
-                <button className="primary-button" onClick={markComplete}>{completed.includes(current.title) ? 'Completed ✓' : 'Mark module complete'} <span>↗</span></button>
-                <button className="secondary-button" onClick={() => setShowCoach(value => !value)}>{showCoach ? 'Hide visual guide' : 'Open visual guide'} ✦</button>
-              </div>
-              {showCoach && <div className="coach-inline"><OpenUiTutorPreview responseIndex={activeModule} /></div>}
-            </div>
-            <div className="detail-art"><DesignArtwork variant={activeModule} /><div className="art-note"><span>eMAC CREATIVE STUDY</span><b>{String(activeModule + 1).padStart(2, '0')} / 06</b></div></div>
-          </section>
+          <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} />
 
           <section className="prompt-lab glass-panel">
             <div className="prompt-heading"><div><div className="section-overline">INTERACTIVE PRACTICE</div><h2>Build your AI design prompt.</h2><p>Shape the brief before you take it to your preferred image-generation tool.</p></div><span className="prompt-spark">✦</span></div>
