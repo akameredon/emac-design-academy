@@ -372,3 +372,34 @@ a { color: inherit; }
  .visual-module-card,.thumb-shape,.practice-poster,.visual-lesson-progress span { transition:none; }
  .lesson-art .lesson-source,.lesson-art .lesson-poster,.lesson-art .lesson-flow,.lesson-art .lesson-orb,.lesson-art .lesson-portrait,.lesson-art .lesson-export,.lesson-art .lesson-swatches,.lesson-art .lesson-layout-guides { transition:none; }
 }
+
+
+/* Compact learner account access, reusing the existing account API and session. */
+.account-trigger { display:flex; align-items:center; gap:7px; border:1px solid var(--stroke); border-radius:99px; padding:4px 9px 4px 4px; background:rgba(255,255,255,.045); color:#eaf0ff; cursor:pointer; }
+.account-trigger>i { width:29px; height:29px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(145deg,#8c9bff,#54c9d5); color:#10172c; font-style:normal; font-weight:900; font-size:11px; }
+.account-trigger>small { font-size:7px; letter-spacing:.1em; font-weight:800; }
+.account-overlay { position:fixed; z-index:50; inset:0; display:grid; place-items:center; padding:18px; background:rgba(3,6,16,.76); backdrop-filter:blur(16px); }
+.account-dialog { position:relative; width:min(100%,410px); padding:30px; border-radius:25px; border:1px solid rgba(255,255,255,.16); background:linear-gradient(145deg,rgba(30,40,70,.98),rgba(10,15,31,.98)); box-shadow:0 30px 100px rgba(0,0,0,.5); }
+.account-close { position:absolute; right:15px; top:12px; width:34px; height:34px; border:1px solid var(--stroke); border-radius:50%; background:rgba(255,255,255,.05); color:#fff; font-size:21px; }
+.account-emblem { width:54px; height:54px; display:grid; place-items:center; margin-bottom:17px; border-radius:18px; background:radial-gradient(circle at 30% 20%,#dce5ff,#8196ff 40%,#3e4d8d 80%); color:#10172c; font-size:20px; font-weight:900; box-shadow:0 10px 30px rgba(98,123,255,.25); }
+.account-dialog h2 { margin:8px 0 18px; font-size:25px; letter-spacing:-.05em; }
+.account-mode { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:16px; padding:4px; border-radius:12px; background:rgba(0,0,0,.2); }
+.account-mode button { min-height:36px; border:0; border-radius:9px; background:transparent; color:var(--muted-2); font-size:8px; font-weight:800; letter-spacing:.1em; }
+.account-mode button.selected { color:#10172c; background:linear-gradient(100deg,#a9b6ff,#74dce6); }
+.account-form { display:grid; gap:12px; }
+.account-form label { display:grid; gap:6px; color:var(--muted-2); font-size:8px; font-weight:800; letter-spacing:.12em; }
+.account-form input { width:100%; min-height:43px; border:1px solid var(--stroke); border-radius:11px; padding:0 12px; background:rgba(4,8,18,.55); color:#fff; font-size:13px; letter-spacing:0; }
+.account-submit { width:100%; min-height:43px; margin-top:7px; border:0; border-radius:12px; background:linear-gradient(100deg,#a9b6ff,#74dce6); color:#10172c; font-size:9px; font-weight:900; letter-spacing:.12em; }
+.account-submit:disabled { opacity:.5; cursor:wait; }
+.account-signed-in>p { color:#d7def1; font-size:12px; }
+.account-sync-state { display:flex; align-items:center; gap:8px; margin:17px 0; color:#a9e8dc; font-size:8px; letter-spacing:.1em; }
+.account-sync-state i { width:6px; height:6px; border-radius:50%; background:#85e1c3; box-shadow:0 0 10px #85e1c3; }
+.account-message { min-height:24px; margin:15px 0 0; color:var(--muted-2); font-size:9px; line-height:1.5; }
+.account-trigger:focus-visible,.account-dialog button:focus-visible,.account-dialog input:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+@media(max-width:560px) {
+ .account-trigger { padding-right:6px; gap:4px; }
+ .account-trigger>i { width:27px; height:27px; }
+ .account-trigger>small { display:none; }
+ .academy-progress { gap:7px; }
+ .account-dialog { padding:25px 20px; }
+}
