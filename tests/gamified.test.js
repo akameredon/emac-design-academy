@@ -13,7 +13,7 @@ test('main learning experience is exclusively AI graphic design', () => {
   }
   assert.doesNotMatch(app, /Astra|uiuxChapters|UI\s*\/\s*UX|Figma|wireframing/i);
   assert.match(app, /Build your AI design prompt/);
-  assert.match(app, /Mark module complete/);
+  assert.match(app, /VisualLessonPlayer/);
 });
 
 test('3D visual reference is an artwork composition, not a UI course', () => {
