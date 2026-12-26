@@ -46,7 +46,7 @@ export function OpenUiTutorPreview({ responseIndex }: { responseIndex: number })
       {renderError ? <p className="openui-error" role="alert">The visual guide could not be rendered.</p> : (
         <Renderer response={response} library={tutorLibrary} isStreaming={false} onError={errors => setRenderError(errors.length > 0)} />
       )}
-      <p className="openui-disclaimer">Sample guidance preview. Live AI is not connected in this demo.</p>
+      <p className="openui-disclaimer">Sample guidance preview. A live AI tutor is not connected in this demo.</p>
     </section>
   );
 }
