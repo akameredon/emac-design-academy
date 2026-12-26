@@ -40,7 +40,7 @@ The repository includes a static Vercel configuration and Supabase integration.
 - `vercel.json` configures the static app and security headers.
 - `api/runtime-config.js` exposes only the Supabase URL and public anon key.
 - `supabase/migrations/20261226163000_emac_core.sql` defines profile, progress and mission tables with row-level security.
-- Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the appropriate Vercel environments.
+- Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the appropriate Vercel environments.
 - Never place a Supabase service-role key in browser code or public build output.
 
 The account, referral, mission and realtime API code is retained; this visual-first learner route does not imply that every legacy API has been re-integrated into the new interface.
