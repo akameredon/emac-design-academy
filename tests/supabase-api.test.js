@@ -18,9 +18,9 @@ test('registration provisions a profile and saves initial learner progress', asy
     const path = String(url);
     if (path.endsWith('/auth/v1/signup')) return mockResponse({ user, session: { access_token: 'access-1', refresh_token: 'refresh-1' } });
     if (path.endsWith('/auth/v1/user')) return mockResponse(user);
-    if (path.includes('/academy_profiles?')) return mockResponse(profile ? [profile] : []);
-    if (path.endsWith('/academy_profiles') && options.method === 'POST') { profile = JSON.parse(options.body); return mockResponse([profile], 201); }
     if (path.includes('/academy_profiles?') && options.method === 'PATCH') { profile = { ...profile, ...JSON.parse(options.body) }; return mockResponse([profile]); }
+    if (path.endsWith('/academy_profiles') && options.method === 'POST') { profile = JSON.parse(options.body); return mockResponse([profile], 201); }
+    if (path.includes('/academy_profiles?')) return mockResponse(profile ? [profile] : []);
     if (path.includes('/academy_designers?')) return mockResponse([]);
     throw new Error('Unexpected mocked request: ' + path);
   });
