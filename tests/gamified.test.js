@@ -66,3 +66,16 @@ test('existing learner progress key is retained and no storage is cleared', () =
   assert.match(app, /emac-ai-design-modules/);
   assert.doesNotMatch(app, /localStorage\.clear|removeItem\(/);
 });
+
+
+test('visual academy restores account access and syncs new study progress without replacing legacy progress', () => {
+  const app = read('src/gamified/App.tsx');
+  const api = read('lib/supabase.js');
+  const server = read('server.js');
+  assert.match(app, /accountRequest\('me'\)/);
+  assert.match(app, /emac_supabase_session/);
+  assert.match(app, /visualModules: completed/);
+  assert.match(app, /accountMode/);
+  assert.match(api, /visualModules: Array\.isArray\(progress\.visualModules\)/);
+  assert.match(server, /visualModules: Array\.isArray\(progress && progress\.visualModules\)/);
+});
