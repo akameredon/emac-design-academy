@@ -34,3 +34,10 @@ test('room creator hosts match state and robot practice remains available', () =
   assert.match(arena, /Robo-Oga/);
   assert.match(arena, /8-character room code/);
 });
+
+test('room and seat identifiers use browser cryptographic randomness', () => {
+  const arena = read('js/arena.js');
+  assert.match(arena, /function randomId\(\)/);
+  assert.match(arena, /crypto\.getRandomValues/);
+  assert.match(arena, /const code = roomCode\(\)/);
+});
