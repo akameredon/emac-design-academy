@@ -6,51 +6,35 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('gamified route uses React, TypeScript and Tailwind', () => {
-  assert.match(read('src/gamified/App.tsx'), /StreakBadge/);
-  assert.match(read('src/gamified/App.tsx'), /XpProgressBar/);
-  assert.match(read('src/gamified/App.tsx'), /QuestCard/);
-  assert.match(read('src/gamified/App.tsx'), /LessonStage/);
-  assert.match(read('src/gamified/App.tsx'), /AiHintDrawer/);
-  assert.match(read('src/gamified/styles.css'), /@import "tailwindcss"/);
-  assert.match(read('package.json'), /@tailwindcss\/vite/);
-});
-
-test('gamified UI includes 2027 dark tokens and reduced motion', () => {
-  const css = read('src/gamified/styles.css');
-  assert.match(css, /#080B12/i);
-  assert.match(css, /#161C2C/i);
-  assert.match(css, /--amber: #F59E0B/i);
-  assert.match(css, /--emerald: #10B981/i);
-  assert.match(css, /--violet: #8B5CF6/i);
-  assert.match(css, /--cyan: #06B6D4/i);
-  assert.match(css, /prefers-reduced-motion/);
-});
-
-test('gamified route is linked into the primary app', () => {
-  assert.match(read('js/world.js'), /gamified\.html/);
-  assert.match(read('server.js'), /gamified\\\.html/);
-  assert.match(read('index.html'), /location\.replace\('gamified\.html'/);
-});
-
-test('Astra interface includes adaptive agent states and native transitions', () => {
+test('main learning experience is exclusively AI graphic design', () => {
   const app = read('src/gamified/App.tsx');
+  for (const topic of ['AI prompt', 'visual direction', 'composition', 'image refinement', 'brand', 'print']) {
+    assert.match(app.toLowerCase(), new RegExp(topic.toLowerCase()));
+  }
+  assert.doesNotMatch(app, /Astra|uiuxChapters|UI\s*\/\s*UX|Figma|wireframing/i);
+  assert.match(app, /Build your AI design prompt/);
+  assert.match(app, /Mark module complete/);
+});
+
+test('3D visual reference is an artwork composition, not a UI course', () => {
+  const scene = read('src/gamified/DesignScene.tsx');
+  assert.match(scene, /ArtDirectionBoard/);
+  assert.match(scene, /three-dimensional layered graphic design poster composition/);
+  assert.doesNotMatch(scene, /dashboard interface|wireframe dashboard/i);
+});
+
+test('visual learning interface uses spatial glass styling and responsive layouts', () => {
   const css = read('src/gamified/styles.css');
-  assert.match(app, /Astra Copilot/);
-  assert.match(app, /WebKit|SpeechRecognition|SpeechRecognition/);
-  assert.match(app, /startViewTransition/);
-  assert.match(app, /dynamic-island/);
   assert.match(css, /backdrop-filter/);
-  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /perspective\(/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /@media \(max-width: 560px\)/);
 });
 
-test('Astra learning stage includes the UI UX chapter course', () => {
-  const app = read('src/gamified/App.tsx');
-  assert.match(app, /uiuxChapters/);
-  assert.match(app, /Wireframing/);
-  assert.match(app, /Usability testing/);
-  assert.match(app, /Figma/);
-  assert.match(app, /Sam/);
-  assert.match(app, /Chapter/);
+test('the tutor examples teach AI graphic design, not UI or UX', () => {
+  const tutor = read('src/gamified/OpenUiTutor.tsx');
+  assert.match(tutor, /PROMPT CRAFT/);
+  assert.match(tutor, /IMAGE REFINEMENT/);
+  assert.match(tutor, /PRINT READINESS/);
+  assert.doesNotMatch(tutor, /UI\/UX|Figma|wireframing/i);
 });

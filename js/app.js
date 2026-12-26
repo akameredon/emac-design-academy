@@ -87,9 +87,6 @@ function say(text) {
 let track = 0;
 const V = {
   learn() {
-    if (!S.paid) return `<div class="card" style="text-align:center"><div style="font-size:70px">🎟️</div><h2>₦${N(A.ENTRY_FEE)} once</h2>
-      <p>🎬 500 lessons · 🛠️ 500 projects</p><p class="m">Paid work only after ${A.PROJECTS_TO_UNLOCK} projects, and only when a client pays. Not guaranteed.</p>
-      <div class="row" style="justify-content:center"><button class="g" onclick="S.paid=true;show('learn')">Simulate payment (demo)</button></div></div>`;
     const list = A.lessons.filter(l => l.client === track);
     const next = A.lessons.find(l => !S.pass.includes(l.id));
     return `<div class="card">📁 <b>${S.pass.length}</b>/500<div class="bar"><i style="width:${S.pass.length / 5}%"></i></div>

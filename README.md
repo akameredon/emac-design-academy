@@ -2,10 +2,9 @@
 
 The production site is served as static files plus Vercel serverless API routes. Accounts and learner progress are stored in Supabase Auth and Postgres. Online Arena rooms use Supabase Realtime Broadcast: the room creator's browser is the temporary match host, so the creator must keep that tab open. The host-authoritative browser model is suitable for prototype play, not cheat-proof competitive tournaments. Robot practice works without Realtime.
 
-# eMac Design Academy (prototype)
+# eMac AI Design Academy
 
-Smartphone AI design school: 500 short animated lessons with voiceover, a design project after each,
-client jobs, levels and a laptop loan calculator.
+A smartphone-first, visual learning experience focused exclusively on AI graphic design. Learners practise prompt writing, visual direction, composition, image refinement, brand accuracy and screen/print delivery. The interface uses spatial 3D artwork, translucent glass surfaces and responsive motion as presentation design—not as separate courses.
 
 Run the game: `node server.js`, then open http://localhost:3000. Test: `node --test` (Node 18+).
 Opening `index.html` directly works too, but only for solo play and robot matches.
@@ -26,7 +25,7 @@ Each has its own script and content, but the teaching points repeat across clien
 Have a designer review them, and add more hand-written skills before selling the course as 500 lessons.
 
 ## Rules built into the product
-- Entry fee: ₦1,000 once.
+- Learning modules are presented as one continuous AI graphic design learning path; there is no per-topic learning paywall.
 - Learners are paid only from money a client has paid. No rewards for practice projects.
 - Jobs unlock after 50 passed projects.
 

@@ -19,7 +19,7 @@ V.home = () => {
     <div class="card metric"><span>🛠️</span><b>${completed}</b><small>projects</small></div>
     <div class="card metric"><span>⚔️</span><b>${wins}</b><small>battles</small></div>
   </div>
-  <div class="grid">${[['🎭', 'Story season', "show('story')"], ['⚔️', '4 client battles', "show('story')"], ['🎨', 'Design Studio', 'openStudio(blank())'], ['🎬', '500 lessons', "show('learn')"]].map(([i, n, go]) => `<button class="tile" onclick="${go}"><div class="big">${i}</div><b>${n}</b></button>`).join('')}</div>`;
+  <div class="grid">${[['✦', 'AI design lessons', "show('learn')"], ['⚔️', 'Design Arena', "show('play')"], ['🎨', 'Design Studio', 'openStudio(blank())'], ['▧', 'Create a visual brief', "show('learn')"]].map(([i, n, go]) => `<button class="tile" onclick="${go}"><div class="big">${i}</div><b>${n}</b></button>`).join('')}</div>`;
 };
 
 V.story = () => `<div class="card row">🗣️ ${[['en', 'English'], ['pcm', 'Pidgin']].map(([k, n]) => `<button class="ghost ${lang === k ? 'on' : ''}" onclick="lang='${k}';show('story')">${n}</button>`).join('')}<button class="ghost" onclick="muted=!muted;this.textContent=muted?'🔇':'🔊'">${muted ? '🔇' : '🔊'}</button></div>
@@ -67,7 +67,7 @@ V.me = () => {
     <div class="card"><b>🗺️ Skill map</b><div class="map">${Academy.SKILLS.map((s, i) => { const c = S.pass.filter(id => id % 25 === i).length; return `<span title="${s[1]}: ${c}/20" style="opacity:${c ? 1 : .3}">${s[0]}<small>${c}</small></span>`; }).join('')}</div></div>
     <div class="card"><b>🖼️ Portfolio</b><div class="grid" style="margin-top:8px">${(S.portfolio || []).map((d, i) => `<img alt="Saved design ${i + 1}" src="${png(d)}" style="width:100%;border-radius:10px" onclick="openStudio(S.portfolio[${i}])">`).join('') || '<span class="m">Win a battle or save a design.</span>'}</div></div>
     ${S.analyticsEnabled ? `<div class="card"><b>📊 Recent local activity</b>${(S.activity || []).slice(0, 5).map(a => `<div class="activity-row"><span>${a.name.replaceAll('_',' ')}</span><small>${new Date(a.at).toLocaleDateString()}</small></div>`).join('') || '<p class="m">Activity will appear here as you play.</p>'}<button class="ghost" onclick="S.analyticsEnabled=false;save();show('me')">Disable activity tracking</button></div>` : `<div class="card"><b>📊 Optional activity</b><p class="m">Local activity tracking is off. Enable it to remember recent views and project attempts on this device.</p><button class="ghost" onclick="S.analyticsEnabled=true;save();logEvent('analytics_enabled');show('me')">Enable local activity</button></div>`}
-    <div class="row">${[['jobs', '💼 Jobs'], ['levels', '🪜 Levels'], ['laptop', '💻 Laptop']].map(([k, n]) => `<button class="ghost" onclick="show('${k}')">${n}</button>`).join('')}</div>`;
+    <div class="row"><button class="ghost" onclick="show('learn')">✦ Continue AI design learning</button><button class="ghost" onclick="openStudio(blank())">🎨 Open Design Studio</button></div>`;
 };
 
 $('#nav').innerHTML = '';
