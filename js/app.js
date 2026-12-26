@@ -143,6 +143,25 @@ const V = {
       <div class="card"><b>Apply a referral code</b><p class="m">Use only a genuine invitation from someone you know.</p><input id="referralCodeInput" class="field" maxlength="16" placeholder="EMAC..." aria-label="Referral code"><div class="row"><button class="g" onclick="registerReferral()">Apply code</button></div><p id="referralMessage" class="m" aria-live="polite"></p></div>
       <p class="m">Referral shares are not guaranteed, are never paid for practice projects or sign-ups, and require approved, client-funded work.</p>`;
   },
+  animations() {
+    const items = [
+      ['hover-card-lift', 'Lift', 'Cards rise and glow'],
+      ['hover-underline-center', 'Underline', 'Links reveal from center'],
+      ['hover-3d-tilt', '3D Tilt', 'Depth follows intent'],
+      ['hover-glow-pulse', 'Glow Pulse', 'Signal without seizure'],
+      ['hover-image-zoom', 'Image Zoom', 'Media moves softly'],
+      ['hover-border-trace', 'Border Trace', 'Edges animate around'],
+      ['hover-neon', 'Neon', 'High-energy accent'],
+      ['hover-ripple', 'Ripple', 'Pressed action response'],
+      ['hover-shine', 'Shine', 'Light crosses the surface'],
+      ['hover-text-wave', 'Text Wave', 'Typography gains rhythm'],
+      ['hover-magnetic', 'Magnetic', 'Pointer attraction'],
+      ['hover-icon-bounce', 'Icon Bounce', 'Friendly movement']
+    ];
+    return `<div class="card motion-intro ai-card"><p class="eyebrow">60fps motion library</p><h1>Hover Showcase</h1><p class="m">GPU-friendly transform, opacity, and shadow patterns for every surface.</p></div>
+      <div class="motion-grid">${items.map(([className,title,copy],i)=>`<article class="${className} motion-card"><div class="motion-number">${String(i+1).padStart(2,'0')}</div><div class="motion-icon">${['↗','_','◇','✦','◉','⌁','⚡','●','◆','Aa','◎','⬆'][i]}</div><h2>${title}</h2><p>${copy}</p></article>`).join('')}</div>
+      <div class="card ai-card"><p class="eyebrow">Stagger entrance</p><div class="stagger-demo">${['Build','Play','Earn','Repeat'].map((word,i)=>`<span style="--i:${i}">${word}</span>`).join('')}</div></div>`;
+  },
   editor() {
     return `<div class="card"><b>✍️ Mission editor</b><p class="m">Create original lesson missions separately from the 500 template lessons.</p><div id="missionList"></div></div>
       <div class="card"><label for="missionTitle">Mission title</label><input id="missionTitle" class="field" maxlength="80" placeholder="Bold headline for a local bakery">
