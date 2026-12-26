@@ -38,3 +38,24 @@ test('the tutor examples teach AI graphic design, not UI or UX', () => {
   assert.match(tutor, /PRINT READINESS/);
   assert.doesNotMatch(tutor, /UI\/UX|Figma|wireframing/i);
 });
+
+
+test('six AI graphic-design lessons use an animated visual sequence with working controls', () => {
+  const player = read('src/gamified/VisualLessonPlayer.tsx');
+  assert.match(player, /moduleIndex === 0/);
+  assert.match(player, /moduleIndex === 5/);
+  assert.match(player, /window\.setInterval/);
+  assert.match(player, /setPlaying/);
+  assert.match(player, /Next frame/);
+  assert.match(player, /COMPLETE LESSON/);
+  assert.match(player, /BEFORE/);
+  assert.match(player, /PDF/);
+});
+
+test('visual animation lesson player is responsive and respects reduced motion', () => {
+  const css = read('src/gamified/styles.css');
+  assert.match(css, /\.visual-lesson/);
+  assert.match(css, /\.visual-timeline/);
+  assert.match(css, /@media\(max-width:560px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
