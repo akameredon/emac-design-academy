@@ -8,6 +8,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 test('Vercel config routes the static site and Supabase API handlers', () => {
   const config = JSON.parse(read('vercel.json'));
   assert.strictEqual(config.outputDirectory, '.');
+  assert.strictEqual(config.buildCommand, 'npm run vercel:build');
   assert.ok(config.headers.some(group => group.source === '/(.*)'));
   assert.ok(config.rewrites.some(rule => rule.source === '/api/runtime-config'));
   assert.ok(fs.existsSync(path.join(root, 'api/account/[action].js')));

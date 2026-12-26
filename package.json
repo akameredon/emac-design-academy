@@ -5,6 +5,7 @@
     "start": "node server.js",
     "test": "node --test",
     "check": "npm test",
+    "vercel:build": "npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js && node --check js/arena.js",
     "deploy:vercel": "npx --yes vercel --prod",
     "deploy:supabase": "npx --yes supabase db push",
     "lovable:mcp": "node .lovable-plugin/server.js"
