@@ -1,4 +1,11 @@
 const A = Academy, $ = s => document.querySelector(s), N = n => Math.round(n).toLocaleString();
+
+window.emacRealtimeReady = fetch('/api/runtime-config')
+  .then(response => response.ok ? response.json() : null)
+  .then(config => config && config.configured && window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(config.url, config.publishableKey, { realtime: { params: { eventsPerSecond: 12 } } })
+    : null)
+  .catch(() => null);
 let S = {
   paid: false, done: [], pass: [], cash: 0, fee: 20, jobs: {},
   demoUnlock: false, privacyAccepted: false, guardianApproved: false,
