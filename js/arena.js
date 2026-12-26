@@ -102,7 +102,9 @@ async function joinOnlineRoom(name, code) {
   if (!/^[A-Z2-9]{8}$/.test(code)) throw new Error('Enter the 8-character room code.');
   const client = await realtimeClient();
   const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
-  let previousSeat = null;\n  try { previousSeat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (_) {}\n  const clientId = previousSeat && previousSeat.code === code && previousSeat.clientId ? previousSeat.clientId : randomId();
+  let previousSeat = null;
+  try { previousSeat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (_) {}
+  const clientId = previousSeat && previousSeat.code === code && previousSeat.clientId ? previousSeat.clientId : randomId();
   let seatResolve, latestState = null, joinTimeout = null;
   const seatPromise = new Promise(resolve => { seatResolve = resolve; });
   channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
