@@ -1,0 +1,27 @@
+:root{--bg:#0f1020;--card:#1a1c35;--ink:#fff;--mute:#a9adcf;--y:#ffc83d;--g:#35d07f;--p:#7c5cff;--r:#ff5d6c}
+*{box-sizing:border-box;margin:0}body{font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+.wrap{max-width:560px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.demo{background:var(--y);color:#111;font-weight:700;font-size:11px;padding:3px 8px;border-radius:99px}
+.pill{background:var(--card);padding:5px 10px;border-radius:99px;font-weight:700;margin-left:4px;display:inline-block}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 14px;background:var(--p);color:#fff;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}.g{background:var(--g);color:#062}.ghost{background:#2b2e52}.on{outline:3px solid var(--y)}
+.tile{background:var(--card);border-radius:18px;padding:16px 8px;text-align:center;cursor:pointer;border:0}
+.big{font-size:40px}.m{color:var(--mute);font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#161831;display:flex;justify-content:center}
+nav button{background:none;font-size:22px;flex:1;max-width:110px;border-radius:0;padding:9px 0}
+nav small{display:block;font-size:10px;color:var(--mute)}nav button.sel{background:#2b2e52}
+.bar{height:10px;background:#2b2e52;border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--g);transition:width .5s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#fly{height:240px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;padding:18px;gap:10px;transition:.3s}
+.sw{width:46px;height:46px;border-radius:50%}
+.sq{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.sq i{aspect-ratio:1;border-radius:5px;background:#2b2e52}.sq i.d{background:var(--g)}
+.step{display:flex;gap:12px;align-items:center}.lock{opacity:.45}
+.confetti{position:fixed;top:-20px;font-size:24px;animation:f 2s linear forwards;pointer-events:none;z-index:9}@keyframes f{to{transform:translateY(105vh) rotate(500deg)}}
+input[type=range]{width:100%}
+.flyer{height:330px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;transition:all .8s}
+.flyer *{transition:all .8s cubic-bezier(.3,1.4,.5,1)}
+.ctl{display:flex;gap:6px;align-items:center;margin-top:6px}.ctl span{width:28px;font-size:20px}.ctl button{flex:1;padding:8px 4px;font-size:13px}
+
