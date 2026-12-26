@@ -14,7 +14,11 @@ function leaveArena() {
   A$ = null; onDesign = null; stop();
 }
 const playerName = () => { const n = ($('#name') && $('#name').value) || S.name || 'Player'; S.name = n.slice(0, 14); save(); return S.name; };
-function randomId() {\n  if (crypto.randomUUID) return randomId();\n  return [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');\n}\nfunction roomCode() {
+function randomId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
+}
+function roomCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(8);
   crypto.getRandomValues(bytes);
@@ -70,7 +74,7 @@ async function createOnlineRoom(name) {
     if (!seat) {
       const player = Match.join(room, payload.name);
       if (!player) return;
-      seat = { id: player.id, token: crypto.randomUUID() };
+      seat = { id: player.id, token: randomId() };
       host.clients.set(payload.clientId, seat);
       host.tokens.set(seat.token, seat.id);
     }
@@ -98,7 +102,7 @@ async function joinOnlineRoom(name, code) {
   if (!/^[A-Z2-9]{8}$/.test(code)) throw new Error('Enter the 8-character room code.');
   const client = await realtimeClient();
   const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
-  const clientId = crypto.randomUUID();
+  const clientId = randomId();
   let seatResolve, latestState = null, joinTimeout = null;
   const seatPromise = new Promise((resolve, reject) => { seatResolve = resolve; seatReject = reject; });
   channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
