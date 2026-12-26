@@ -1,5 +1,5 @@
 // Offline play: network first, cache as the fallback.
-const CACHE = 'emac-v3';
+const CACHE = 'emac-v4';
 const FILES = ['./', 'index.html', 'css/app.css', 'icon.svg', 'manifest.webmanifest', ...['lessons', 'story', 'share', 'judge', 'season', 'bosses', 'fx', 'app', 'match', 'studio', 'arena', 'world'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {

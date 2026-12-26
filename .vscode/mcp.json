@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "lovable-front-end": {
+      "type": "stdio",
+      "command": "node",
+      "args": [".lovable-plugin/server.js"]
+    }
+  }
+}

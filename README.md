@@ -27,10 +27,81 @@ Have a designer review them, and add more hand-written skills before selling the
 - Jobs unlock after 50 passed projects.
 
 ## Not built yet
-Real payments, accounts, server-side progress (it is stored in the browser and can be edited),
-file uploads, human review, WhatsApp intake. Voice is the device's text-to-speech, not a recording.
-Level 3 price (₦10,000) needs confirming. Get a lawyer before lending laptops.
+Real payments, accounts, and tamper-proof server-side progress. Player progress remains in the browser,
+file uploads, human review, WhatsApp intake and recorded voiceovers are still future work. Voice uses the
+device's text-to-speech engine. Level 3 pricing and laptop lending require legal and financial review.
 
 ## Putting the arena online
 Host it on any Node service as a single instance (start command `node server.js`). Rooms are in memory.
-Before a public launch add: rate limiting, accounts or parental consent for children, a privacy notice and nickname moderation.
+Before a public launch add persistent accounts, Redis-backed rooms, hosted PostgreSQL, payment and
+dispute infrastructure, and professional legal review. The prototype now includes basic per-IP rate limits,
+nickname filtering, session reconnect tokens and an in-app privacy and age notice.
+
+## Frontend quality
+
+The app now includes a progress dashboard, continuing-lesson action, local play streak and project metrics,
+optional on-device activity history, privacy controls, responsive navigation, visible keyboard focus, and
+reduced-motion support.
+
+## Account progress
+
+The prototype supports server-backed browser accounts. Accounts use PBKDF2 password hashing and HTTP-only
+session cookies, while browser storage remains an offline fallback. Progress is saved after account actions
+and debounced on profile changes. Real device login, recovery, email verification and account deletion require
+production identity and email providers.
+
+## Arena persistence
+
+The prototype stores active rooms and seat tokens in `.data/rooms.json` and restores them after a process
+restart. Rooms expire after 30 minutes of inactivity and remain limited to the existing in-memory server
+capacity. Event connections reconnect through the browser's session-held seat token, but Redis and a
+multi-instance deployment are still required for horizontal scaling.
+
+## Mission editor
+
+Approved designer accounts can create, edit, draft, publish and delete additional missions through the
+`✍️ Missions` view. Published missions appear in the Learn view. Set `EMAC_DESIGNER_EMAILS` to a comma-separated
+allowlist to grant designer role. Missions are stored in `.data/missions.json` and include only sanitized text,
+status and timestamps.
+
+## Health endpoints
+
+- `GET /health/live` reports process liveness and uptime.
+- `GET /health/ready` returns 200 when account and mission data storage is writable, or 503 otherwise.
+
+Both endpoints use `Cache-Control: no-store` and do not expose secrets or configuration values.
+
+## Vercel and Supabase deployment
+
+The repository includes a static Vercel configuration and a Supabase migration:
+
+- `vercel.json` configures the static app and security headers.
+- `api/runtime-config.js` exposes only the Supabase URL and public anon key.
+- `supabase/migrations/20261226163000_emac_core.sql` creates profile, progress, and mission tables with RLS.
+- Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in Vercel environment variables.
+- Set `SUPABASE_ACCESS_TOKEN` only for the Supabase CLI in the authenticated user's terminal.
+
+Do not place the Supabase service-role key in browser code or Vercel client output.
+
+## Container deployment
+
+Build and run with Docker:
+
+```bash
+docker build -t emac-design-academy .
+docker run --rm -p 3000:3000 -v emac-data:/app/.data emac-design-academy
+```
+
+Or use Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Set `EMAC_DESIGNER_EMAILS` to a comma-separated allowlist of approved designer accounts. Mount `/app/.data`
+as persistent storage before deploying to a host.
+
+## Product roadmap
+See [eMac Academy developer roadmap](docs/roadmap.md) for the proposed rollout, revenue assumptions,
+engineering gates, first-sprint tickets and success metrics. The roadmap is planning guidance, not a promise
+of valuation or income.

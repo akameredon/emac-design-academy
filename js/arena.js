@@ -20,8 +20,14 @@ const playerName = () => { const n = ($('#name') && $('#name').value) || S.name 
 
 V.play = () => {
   const code = (new URLSearchParams(location.search).get('room') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 5).toUpperCase();
+  let reconnect = '';
+  try {
+    const seat = JSON.parse(sessionStorage.emacArena || 'null');
+    if (seat && seat.code && seat.token) reconnect = `<button class="wide ghost" onclick="reconnectArena()">🔄 Rejoin room ${seat.code}</button>`;
+  } catch (e) {}
   return `<div class="card hero"><div style="font-size:64px">⚔️</div><h1>Design Arena</h1><p>Same mission. Same clock. Best design survives.</p></div>
-  <div class="card"><input id="name" class="field" maxlength="14" placeholder="Game nickname" aria-label="Game nickname">
+  <div class="card"><label for="name" class="sr-only">Game nickname</label><input id="name" class="field" maxlength="14" placeholder="Game nickname" aria-label="Game nickname">
+  ${reconnect}
   <button class="g wide" onclick="localMatch()">🤖 Play a robot now</button>
   <button class="wide" onclick="online('quick')">🌍 Quick match</button>
   <button class="wide" onclick="online('create')">👥 Create a room for friends</button>
@@ -33,14 +39,28 @@ async function online(kind) {
   const name = playerName(), code = (($('#code') || {}).value || '').trim().toUpperCase();
   try {
     const seat = await post(kind === 'join' ? `${encodeURIComponent(code)}/join` : kind, { name });
+    sessionStorage.emacArena = JSON.stringify(seat);
     leaveArena(); A$ = { remote: true, ...seat, seen: '' };
     A$.source = new EventSource(`api/${seat.code}/events?token=${seat.token}`);
     A$.source.onmessage = e => onState(JSON.parse(e.data));
+    A$.source.onerror = () => { const err = $('#err'); if (err) err.textContent = 'Connection interrupted. Rejoining automatically…'; };
     // The server only sends changes, so the clock counts down here.
     A$.timer = setInterval(() => { if (A$ && $('#clock')) $('#clock').textContent = Math.max(0, Math.ceil((A$.end - Date.now()) / 1000)); }, 250);
   } catch (e) {
     $('#err').textContent = e instanceof TypeError || e instanceof SyntaxError ? 'Online play needs the game server. Play the robot for now.' : e.message;
   }
+}
+
+function reconnectArena() {
+  let seat;
+  try { seat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (e) {}
+  if (!seat || !seat.code || !seat.token) { show('play'); return; }
+  leaveArena();
+  A$ = { remote: true, ...seat, seen: '' };
+  A$.source = new EventSource(`api/${seat.code}/events?token=${seat.token}`);
+  A$.source.onmessage = e => onState(JSON.parse(e.data));
+  A$.source.onerror = () => { const err = $('#err'); if (err) err.textContent = 'Connection interrupted. Rejoining automatically…'; };
+  A$.timer = setInterval(() => { if (A$ && $('#clock')) $('#clock').textContent = Math.max(0, Math.ceil((A$.end - Date.now()) / 1000)); }, 250);
 }
 function localMatch() {
   const name = playerName(); leaveArena();
@@ -122,6 +142,6 @@ function results(s) {
   $('#v').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:70px">${over ? (won ? '👑' : '🫡') : '💥'}</div>
     <h2>${over ? (won ? 'VICTORY!' : `${order[0].name} wins`) : `Round ${s.round} over`}</h2></div>${fighters({ players: order })}
     ${over ? '<button class="g wide" onclick="leaveArena();show(\'play\')">🔁 Play again</button>' : '<p class="m">Next round loading…</p>'}`;
-  sfx(over && won ? 'win' : 'drama'); if (over && won) { party(); S.arenaWins = (S.arenaWins || 0) + 1; save(); }
+  sfx(over && won ? 'win' : 'drama'); if (over && won) { party(); S.arenaWins = (S.arenaWins || 0) + 1; save(); logEvent('arena_won', { code: s.code }); }
   scrollTo(0, 0);
 }

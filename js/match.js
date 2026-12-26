@@ -55,6 +55,6 @@
     }
   }
   const view = (room, now) => ({ code: room.code, phase: room.phase, round: room.round, rounds: ROUNDS, seed: room.seed, ms: Math.max(0, room.endsAt - now), players: room.players });
-  const api = { create, join, start, submit, tick, view, brief, safeDoc, ROUNDS, MAX };
+  const api = { create, join, start, submit, tick, view, brief, safeDoc, clean, ROUNDS, MAX };
   if (node) module.exports = api; else root.Match = api;
 })(this);

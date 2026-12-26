@@ -9,11 +9,13 @@
 <link rel="icon" href="icon.svg">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="wrap">
-<header><div><b>🎨 eMac Academy</b> <span class="demo">DEMO · no real money</span></div><div><span class="pill">⭐<span id="stars">0</span></span><span class="pill">₦<span id="cash">0</span></span></div></header>
-<main id="v"></main>
+<header aria-label="eMac Academy header"><div><b>🎨 eMac Academy</b> <span class="demo">PROTOTYPE · no real money</span></div><div><span class="pill" aria-label="Completed projects">⭐<span id="stars">0</span></span><span class="pill" aria-label="Demo coins">₦<span id="cash">0</span></span></div></header>
+<main id="main-content" tabindex="-1"><div id="v"></div></main>
 </div>
-<nav id="nav"></nav>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<nav id="nav" aria-label="Primary navigation"></nav>
 <script src="js/lessons.js"></script>
 <script src="js/story.js"></script>
 <script src="js/share.js"></script>

@@ -25,7 +25,7 @@ function openStudio(d, b = null) {
   stop(); stopBattle(); onDesign = null; doc = clone(d); sel = 0; boss = b;
   const swatches = key => PALETTE.map(c => `<button class="sw" style="width:30px;height:30px;padding:0;background:${c}" aria-label="${key} ${c}" onclick="edit('${key}','${c}')"></button>`).join('');
   $('#v').innerHTML = `<div class="card">${b ? `<b>${b.face} ${b.name}</b> <span class="demo">${b.level}</span> ${b.arena ? '' : '<span class="pill">⏱ <span id="clock"></span></span>'}<div class="m">Must include: ${b.words.join(' · ')} · pass at ${b.pass}</div>` : '<b>🎨 Design Studio</b>'}
-    <canvas id="art" width="1000" height="1000" style="width:100%;border-radius:12px;margin-top:8px;touch-action:none"></canvas>
+    <canvas id="art" width="1000" height="1000" role="img" aria-label="Editable design canvas" style="width:100%;border-radius:12px;margin-top:8px;touch-action:none">Your design appears here.</canvas>
     <input id="txt" aria-label="Text" style="width:100%;padding:10px;border-radius:10px;border:0;font:inherit;margin-top:6px" oninput="edit('text',this.value)">
     <div class="row">🔠<input type="range" id="size" min="20" max="220" style="flex:1;width:auto" oninput="edit('size',+this.value)"><button class="ghost" onclick="edit('bold')">B</button><button class="ghost" onclick="addItem()">➕</button><button class="ghost" onclick="removeItem()">🗑️</button></div>
     <div class="row">🖊️${swatches('color')}</div><div class="row">🔘${swatches('fill')}<button class="ghost" onclick="edit('fill','')">✖</button></div><div class="row">🖼️${swatches('bg')}</div>

@@ -1,6 +1,15 @@
 {
   "name": "emac-design-academy",
   "private": true,
-  "scripts": { "start": "node server.js", "test": "node --test" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "npm test",
+    "deploy:vercel": "npx --yes vercel --prod",
+    "deploy:supabase": "npx --yes supabase db push",
+    "lovable:mcp": "node .lovable-plugin/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
