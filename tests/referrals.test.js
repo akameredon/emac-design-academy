@@ -16,7 +16,7 @@ test('referral code endpoint requires a signed-in user and provisions a public l
   global.fetch = async (url, options = {}) => {
     const path = String(url); requests.push({ path, options });
     if (path.endsWith('/auth/v1/user')) return response(user);
-    if (path.includes('/academy_profiles?') && path.includes('select=id%2Cname%2Cprogress%2Creferral_code')) return response([{ id: user.id, name: 'Ada', progress: {}, referral_code: null }]);
+    if (path.includes('/academy_profiles?') && path.includes('select=id,name,progress,referral_code')) return response([{ id: user.id, name: 'Ada', progress: {}, referral_code: null }]);
     if (path.includes('/academy_referral_codes?code=eq.')) return response([]);
     if (path.endsWith('/academy_referral_codes') && options.method === 'POST') return response(null, 201);
     if (path.includes('/academy_profiles?') && options.method === 'PATCH') return response([]);
@@ -41,4 +41,10 @@ test('referral request without a bearer token is rejected before database access
   const res = resMock();
   await referralsHandler({ method: 'POST', query: { action: 'code' }, headers: {}, body: {} }, res);
   assert.equal(res.statusCode, 401);
+});
+
+test('browser referral requests attach the current Supabase access token', () => {
+  const app = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../js/app.js'), 'utf8');
+  assert.match(app, /async function referralRequest\(action, body = \{\}\)[\s\S]*?Authorization: `Bearer \$\{session\.access_token\}`/);
+  assert.match(app, /if \(!Account\) return `<div class="card"><h2>eMac Referral Network/);
 });
