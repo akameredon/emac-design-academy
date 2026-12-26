@@ -103,10 +103,10 @@ function ArtworkScene({ moduleIndex, frame }: { moduleIndex: number; frame: numb
 
 export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete }: Props) {
   const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  useEffect(() => { setFrame(0); setPlaying(true); }, [moduleIndex]);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => { setFrame(0); setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, [moduleIndex]);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => setFrame(value => (value + 1) % 4), 2600);
     return () => window.clearInterval(timer);
   }, [playing, moduleIndex]);
