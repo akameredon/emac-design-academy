@@ -37,8 +37,8 @@ test('learning UI uses the installed 3D scene and OpenUI renderer with honest of
   const css = read('src/gamified/styles.css');
 
   assert.match(app, /lazy\(\(\) => import\('\.\/DesignScene'\)\)/);
-  assert.match(app, /aria-label="Rotate design left"/);
-  assert.match(app, /aria-label="Rotate design right"/);
+  assert.match(app, /aria-label="Rotate left"/);
+  assert.match(app, /aria-label="Rotate right"/);
   assert.match(scene, /fallback=\{/);
   assert.match(scene, /onPointerMove=\{handlePointerMove\}/);
   assert.match(tutor, /createLibrary/);
