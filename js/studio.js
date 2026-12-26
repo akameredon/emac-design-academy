@@ -1,6 +1,6 @@
 /* Design Studio: drag, style, get judged live, export. Also runs the boss battles. */
 const PALETTE = ['#ffffff', '#14142b', '#ffc83d', '#35d07f', '#ff5d6c', '#7c5cff', '#fff7ea', '#777777'];
-let doc, sel = 0, boss = null, timer = null, left = 0, guide = false;
+let onDesign = null, doc, sel = 0, boss = null, timer = null, left = 0, guide = false;
 const mctx = document.createElement('canvas').getContext('2d');
 const font = i => `${i.bold ? 800 : 300} ${i.size}px system-ui, sans-serif`;
 const measure = i => { mctx.font = font(i); return mctx.measureText(i.text).width; };
@@ -22,14 +22,14 @@ const blank = () => ({ bg: '#14142b', items: [{ text: 'YOUR HEADLINE', x: 500, y
 
 function stopBattle() { clearInterval(timer); timer = null; }
 function openStudio(d, b = null) {
-  stop(); stopBattle(); doc = clone(d); sel = 0; boss = b;
+  stop(); stopBattle(); onDesign = null; doc = clone(d); sel = 0; boss = b;
   const swatches = key => PALETTE.map(c => `<button class="sw" style="width:30px;height:30px;padding:0;background:${c}" aria-label="${key} ${c}" onclick="edit('${key}','${c}')"></button>`).join('');
-  $('#v').innerHTML = `<div class="card">${b ? `<b>${b.face} ${b.name}</b> <span class="demo">${b.level}</span> <span class="pill">⏱ <span id="clock"></span></span><div class="m">Must include: ${b.words.join(' · ')} · pass at ${b.pass}</div>` : '<b>🎨 Design Studio</b>'}
+  $('#v').innerHTML = `<div class="card">${b ? `<b>${b.face} ${b.name}</b> <span class="demo">${b.level}</span> ${b.arena ? '' : '<span class="pill">⏱ <span id="clock"></span></span>'}<div class="m">Must include: ${b.words.join(' · ')} · pass at ${b.pass}</div>` : '<b>🎨 Design Studio</b>'}
     <canvas id="art" width="1000" height="1000" style="width:100%;border-radius:12px;margin-top:8px;touch-action:none"></canvas>
     <input id="txt" aria-label="Text" style="width:100%;padding:10px;border-radius:10px;border:0;font:inherit;margin-top:6px" oninput="edit('text',this.value)">
     <div class="row">🔠<input type="range" id="size" min="20" max="220" style="flex:1;width:auto" oninput="edit('size',+this.value)"><button class="ghost" onclick="edit('bold')">B</button><button class="ghost" onclick="addItem()">➕</button><button class="ghost" onclick="removeItem()">🗑️</button></div>
     <div class="row">🖊️${swatches('color')}</div><div class="row">🔘${swatches('fill')}<button class="ghost" onclick="edit('fill','')">✖</button></div><div class="row">🖼️${swatches('bg')}</div>
-    <div class="row"><button class="ghost" onclick="edit('x',500)">⬌ Centre</button>${b ? '<button class="g" onclick="submitBattle()">⚔️ Submit</button>' : '<button class="g" onclick="saveDesign()">💾 Save</button><button onclick="exportDesign()">⬇️ PNG</button>'}</div></div>
+    <div class="row"><button class="ghost" onclick="edit('x',500)">⬌ Centre</button>${b ? (b.arena ? '' : '<button class="g" onclick="submitBattle()">⚔️ Submit</button>') : '<button class="g" onclick="saveDesign()">💾 Save</button><button onclick="exportDesign()">⬇️ PNG</button>'}</div></div>
     <div class="card" id="judge"></div>`;
   const cv = $('#art'); let drag = null;
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.height * 1000]; };
@@ -50,7 +50,7 @@ function openStudio(d, b = null) {
   };
   cv.onpointerup = cv.onpointercancel = () => { drag = null; guide = false; update(); };
   sync(); scrollTo(0, 0);
-  if (b) {
+  if (b && !b.arena) {
     left = b.secs; $('#clock').textContent = left;
     timer = setInterval(() => { if (!$('#clock')) return stopBattle(); $('#clock').textContent = --left; if (left <= 10) sfx('tap'); if (left <= 0) submitBattle(); }, 1000);
   }
@@ -58,9 +58,11 @@ function openStudio(d, b = null) {
 function sync() { const i = doc.items[sel]; $('#txt').value = i ? i.text : ''; if (i) $('#size').value = i.size; update(); }
 function update() {
   render($('#art'), doc, sel);
-  const r = Judge.judge(doc, boss || {}, measure), bad = r.rules.find(x => !x.ok);
+  // Arena scores must match the server, which has no canvas to measure text with.
+  const r = Judge.judge(doc, boss || {}, onDesign ? undefined : measure), bad = r.rules.find(x => !x.ok);
   $('#judge').innerHTML = `<div class="big">${r.score}<span class="m">/100</span></div><div class="bar"><i style="width:${r.score}%;background:${r.score >= 80 ? 'var(--g)' : 'var(--y)'}"></i></div>
     <div>${r.rules.map(x => `<span class="pill">${x.icon}${x.ok ? '✅' : '❌'} ${x.name}</span>`).join('')}</div><p style="margin-top:8px"><b>🧐 Oga Revision:</b> ${bad ? bad.tip : 'Annoying. I cannot find a fault.'}</p>`;
+  if (onDesign) onDesign(doc, r);
 }
 function edit(key, value) {
   const i = doc.items[sel];

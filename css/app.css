@@ -34,3 +34,9 @@ input[type=range]{width:100%}
 .map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;text-align:center;font-size:26px}.map small{display:block;font-size:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .sw{border:2px solid #a9adcf}
+.field{display:block;width:100%;padding:12px;border-radius:12px;border:0;font:inherit;margin-bottom:8px}
+.wide{display:block;width:100%;margin-bottom:8px;font-size:17px;padding:14px}
+.fighter{display:flex;gap:8px;align-items:center;background:#23264a;border-radius:12px;padding:6px 10px;margin:6px 0;position:relative}
+.fighter.me{outline:2px solid var(--y)}.fighter.out{opacity:.45}.av{font-size:28px;animation:bob .8s ease-in-out infinite alternate}.emote{position:absolute;left:34px;top:-6px;font-size:20px}
+.hp,.power{height:7px;background:#111327;border-radius:9px;overflow:hidden;margin-top:3px}.hp i,.power i{display:block;height:100%;transition:width .6s}.hp i{background:var(--r)}.power i{background:var(--g)}
+.coach{background:#fff;color:#14142b;border-radius:12px;padding:8px 10px;font-weight:700;margin-top:6px}.em{padding:4px 6px}.arena-top{padding:10px}

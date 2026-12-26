@@ -5,7 +5,7 @@ const episodes = () => [{ title: 'Lights Off', bg: 'linear-gradient(#1d3557,#0b0
 
 V.home = () => `<div class="card hero"><div class="float">🎂</div><div class="float b">💈</div><div class="float c">✨</div>
   <div style="font-size:76px">${Story.HERO.face}📱</div><h1>Design or<br>be revised.</h1><p>A tragic comedy that teaches you design.</p>
-  <button class="g" style="margin-top:12px;font-size:18px" onclick="playSeason(0)">▶️ Watch episode 1 free</button></div>
+  <button class="g" style="margin-top:12px;font-size:22px" onclick="show('play')">⚔️ PLAY</button><br><button class="ghost" style="margin-top:8px" onclick="playSeason(0)">▶️ Watch episode 1</button></div>
   <div class="grid">${[['🎭', '5 episodes', "show('story')"], ['⚔️', '4 client battles', "show('story')"], ['🎨', 'Design Studio', 'openStudio(blank())'], ['🎬', '500 lessons', "show('learn')"]].map(([i, n, go]) => `<button class="tile" onclick="${go}"><div class="big">${i}</div><b>${n}</b></button>`).join('')}</div>`;
 
 V.story = () => `<div class="card row">🗣️ ${[['en', 'English'], ['pcm', 'Pidgin']].map(([k, n]) => `<button class="ghost ${lang === k ? 'on' : ''}" onclick="lang='${k}';show('story')">${n}</button>`).join('')}<button class="ghost" onclick="muted=!muted;this.textContent=muted?'🔇':'🔊'">${muted ? '🔇' : '🔊'}</button></div>
@@ -54,9 +54,9 @@ V.me = () => {
 };
 
 $('#nav').innerHTML = '';
-[['home', '🏠', 'Home'], ['story', '🎭', 'Story'], ['learn', '🎬', 'Learn'], ['studio', '🎨', 'Studio'], ['me', '🏆', 'Me']].forEach(([t, i, n]) => {
+[['home', '🏠', 'Home'], ['play', '⚔️', 'Play'], ['story', '🎭', 'Story'], ['learn', '🎬', 'Learn'], ['studio', '🎨', 'Studio'], ['me', '🏆', 'Me']].forEach(([t, i, n]) => {
   const b = document.createElement('button'); b.dataset.t = t; b.innerHTML = i + '<small>' + n + '</small>';
-  b.onclick = () => t === 'studio' ? openStudio(blank()) : show(t); $('#nav').append(b);
+  b.onclick = () => { leaveArena(); t === 'studio' ? openStudio(blank()) : show(t); }; $('#nav').append(b);
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-show('home');
+show(new URLSearchParams(location.search).has('room') ? 'play' : 'home');

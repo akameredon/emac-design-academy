@@ -3,9 +3,11 @@
 Smartphone AI design school: 500 short animated lessons with voiceover, a design project after each,
 client jobs, levels and a laptop loan calculator.
 
-Run: open `index.html` in a browser. Test: `node --test` (Node 18+).
+Run the game: `node server.js`, then open http://localhost:3000. Test: `node --test` (Node 18+).
+Opening `index.html` directly works too, but only for solo play and robot matches.
 
 ## What is inside
+- Design Arena: live matches for 2 to 8 players, room codes and invite links, quick match, a robot opponent, 3 rounds, health bars, preset emotes (no free chat)
 - Story season: 5 tragic-comedy episodes, English or Pidgin, with choices (`js/season.js`)
 - Design Studio: drag, style, export PNG, save to a portfolio (`js/studio.js`)
 - The Judge: rule-based scoring for brief, contrast, margins, collisions, hierarchy, alignment, restraint (`js/judge.js`). It is not AI and cannot judge taste.
@@ -28,3 +30,7 @@ Have a designer review them, and add more hand-written skills before selling the
 Real payments, accounts, server-side progress (it is stored in the browser and can be edited),
 file uploads, human review, WhatsApp intake. Voice is the device's text-to-speech, not a recording.
 Level 3 price (₦10,000) needs confirming. Get a lawyer before lending laptops.
+
+## Putting the arena online
+Host it on any Node service as a single instance (start command `node server.js`). Rooms are in memory.
+Before a public launch add: rate limiting, accounts or parental consent for children, a privacy notice and nickname moderation.
