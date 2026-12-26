@@ -28,7 +28,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check server.js
-          node --check api/_supabase.js
+          node --check lib/supabase.js
           node --check 'api/account/[action].js'
           node --check 'api/missions/[action].js'
           node --check api/runtime-config.js

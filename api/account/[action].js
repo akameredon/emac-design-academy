@@ -1,4 +1,4 @@
-const { json, readBody, bearer, call, authUser, safeName, cleanProgress, profileFor, isDesigner, accountView } = require('../_supabase');
+const { json, readBody, bearer, call, authUser, safeName, cleanProgress, profileFor, isDesigner, accountView } = require('../../lib/supabase');
 
 module.exports = async function accountHandler(req, res) {
   if (req.method !== 'POST') {

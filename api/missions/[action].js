@@ -1,4 +1,4 @@
-const { json, readBody, bearer, call, authUser, isDesigner } = require('../_supabase');
+const { json, readBody, bearer, call, authUser, isDesigner } = require('../../lib/supabase');
 
 const cleanText = (value, max) => typeof value === 'string' ? value.replace(/[<>{}\u0000-\u001f]/g, '').trim().slice(0, max) : '';
 function missionView(row) {

@@ -12,7 +12,7 @@ test('Vercel config routes the static site and Supabase API handlers', () => {
   assert.ok(config.rewrites.some(rule => rule.source === '/api/runtime-config'));
   assert.ok(fs.existsSync(path.join(root, 'api/account/[action].js')));
   assert.ok(fs.existsSync(path.join(root, 'api/missions/[action].js')));
-  assert.ok(fs.existsSync(path.join(root, 'api/_supabase.js')));
+  assert.ok(fs.existsSync(path.join(root, 'lib/supabase.js')));
 });
 
 test('Supabase migration matches deployed academy tables and enforces least-privilege RLS', () => {
