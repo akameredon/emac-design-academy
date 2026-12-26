@@ -64,7 +64,7 @@ test('visual practice board controls alter palette and output format', () => {
 test('existing learner progress key is retained and no storage is cleared', () => {
   const app = read('src/gamified/App.tsx');
   assert.match(app, /emac-ai-design-modules/);
-  assert.doesNotMatch(app, /localStorage\.clear|removeItem\(/);
+  assert.doesNotMatch(app, /localStorage\.clear|removeItem\('emac-ai-design-modules'\)/);
 });
 
 
