@@ -87,7 +87,7 @@ async function createOnlineRoom(name) {
     applyHostAction(host, id, payload.action, payload.extra || {});
     await publishHostState(host);
   });
-  await subscribe(channel);
+  try { await subscribe(channel); } catch (error) { client.removeChannel(channel).catch(() => {}); throw error; }
   leaveArena();
   A$ = host;
   sessionStorage.emacArena = JSON.stringify({ code });
@@ -104,7 +104,7 @@ async function joinOnlineRoom(name, code) {
   const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
   const clientId = randomId();
   let seatResolve, latestState = null, joinTimeout = null;
-  const seatPromise = new Promise((resolve, reject) => { seatResolve = resolve; seatReject = reject; });
+  const seatPromise = new Promise(resolve => { seatResolve = resolve; });
   channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
     if (payload && payload.clientId === clientId) seatResolve(payload);
   });
@@ -121,11 +121,13 @@ async function joinOnlineRoom(name, code) {
       seatPromise,
       new Promise((_, reject) => { joinTimeout = setTimeout(() => reject(new Error('Room not found or host is offline. Ask the host to reopen the room.')), 10000); })
     ]);
+    clearTimeout(joinTimeout);
     leaveArena();
     A$ = { remote: true, host: false, code, id: seat.id, token: seat.token, channel, client, seen: '' };
     sessionStorage.emacArena = JSON.stringify({ code });
     if (latestState) onState(latestState);
   } catch (error) {
+    clearTimeout(joinTimeout);
     client.removeChannel(channel).catch(() => {});
     throw error;
   }
