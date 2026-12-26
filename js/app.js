@@ -2,7 +2,8 @@ const A = Academy, $ = s => document.querySelector(s), N = n => Math.round(n).to
 let S = {
   paid: false, done: [], pass: [], cash: 0, fee: 20, jobs: {},
   demoUnlock: false, privacyAccepted: false, guardianApproved: false,
-  analyticsEnabled: false, activity: [], lastPlayed: null, streak: 0
+  analyticsEnabled: false, activity: [], lastPlayed: null, streak: 0,
+  referralCode: '', referrals: [], referralEarnings: 0
 };
 try { Object.assign(S, JSON.parse(localStorage.emac2 || '{}')); } catch (e) {}
 let Account = null, accountSaveTimer = null;
@@ -124,6 +125,38 @@ const V = {
       <div class="card"><b>🚀 First-sprint priorities</b><ol style="padding-left:20px;margin-top:8px"><li>Host on HTTPS and monitor errors</li><li>Rejoin dropped connections</li><li>Add rate limits and nickname filtering</li><li>Add age gate and privacy notice</li><li>Track consented 1/7-day returns</li><li>Let designers publish missions</li><li>Test on real low-cost phones</li><li>Block merges with failing tests</li></ol></div>
       <a class="wide" href="docs/roadmap.md" style="display:block;text-align:center;text-decoration:none"><button class="wide">📄 Open full developer roadmap</button></a>`;
   },
+  referrals() {
+    const code = ensureReferralCode();
+    const tier = referralTier();
+    const link = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
+    const referrals = S.referrals || [];
+    return `<div class="card referral-hero ai-card"><div class="ai-orb" aria-hidden="true"><span>↗</span></div><p class="eyebrow">eMac Referral Network</p><h1>Grow together.</h1><p>Invite designers. You may earn a platform success share only after a referred member completes and receives approval and payment for real client work.</p><div class="referral-tier"><span>${tier.name}</span><b>${tier.rate}% success share</b></div></div>
+      <div class="card"><b>Your referral link</b><label for="referralLink" class="sr-only">Referral link</label><input id="referralLink" class="field referral-link" readonly value="${link}">
+      <div class="row"><button class="g" onclick="copyReferralLink()">📋 Copy invite</button><button class="ghost" onclick="shareReferral()">📲 Share invite</button></div></div>
+      <div class="dashboard-grid referral-metrics"><div class="card metric"><span>👥</span><b>${referrals.length}</b><small>joined</small></div><div class="card metric"><span>✅</span><b>${referrals.filter(r=>r.qualified).length}</b><small>qualified</small></div><div class="card metric"><span>₦</span><b>${N(S.referralEarnings || 0)}</b><small>success earned</small></div></div>
+      <div class="card"><b>Referral ladder</b>${REFERRAL_TIERS.map(t=>`<div class="tier-row ${t.name === tier.name ? 'active' : ''}"><span>${t.minimum <= S.pass.length ? '✅' : '🔒'} ${t.name}</span><b>${t.rate}%</b><small>${t.minimum} projects</small></div>`).join('')}</div>
+      <div class="card"><b>Apply a referral code</b><p class="m">Use only a genuine invitation from someone you know.</p><input id="referralCodeInput" class="field" maxlength="16" placeholder="EMAC..." aria-label="Referral code"><div class="row"><button class="g" onclick="registerReferral()">Apply code</button></div><p id="referralMessage" class="m" aria-live="polite"></p></div>
+      <p class="m">Referral shares are not guaranteed, are never paid for practice projects or sign-ups, and require approved, client-funded work.</p>`;
+  },
+  animations() {
+    const items = [
+      ['hover-card-lift', 'Lift', 'Cards rise and glow'],
+      ['hover-underline-center', 'Underline', 'Links reveal from center'],
+      ['hover-3d-tilt', '3D Tilt', 'Depth follows intent'],
+      ['hover-glow-pulse', 'Glow Pulse', 'Signal without seizure'],
+      ['hover-image-zoom', 'Image Zoom', 'Media moves softly'],
+      ['hover-border-trace', 'Border Trace', 'Edges animate around'],
+      ['hover-neon', 'Neon', 'High-energy accent'],
+      ['hover-ripple', 'Ripple', 'Pressed action response'],
+      ['hover-shine', 'Shine', 'Light crosses the surface'],
+      ['hover-text-wave', 'Text Wave', 'Typography gains rhythm'],
+      ['hover-magnetic', 'Magnetic', 'Pointer attraction'],
+      ['hover-icon-bounce', 'Icon Bounce', 'Friendly movement']
+    ];
+    return `<div class="card motion-intro ai-card"><p class="eyebrow">60fps motion library</p><h1>Hover Showcase</h1><p class="m">GPU-friendly transform, opacity, and shadow patterns for every surface.</p></div>
+      <div class="motion-grid">${items.map(([className,title,copy],i)=>`<article class="${className} motion-card"><div class="motion-number">${String(i+1).padStart(2,'0')}</div><div class="motion-icon">${['↗','_','◇','✦','◉','⌁','⚡','●','◆','Aa','◎','⬆'][i]}</div><h2>${title}</h2><p>${copy}</p></article>`).join('')}</div>
+      <div class="card ai-card"><p class="eyebrow">Stagger entrance</p><div class="stagger-demo">${['Build','Play','Earn','Repeat'].map((word,i)=>`<span style="--i:${i}">${word}</span>`).join('')}</div></div>`;
+  },
   editor() {
     return `<div class="card"><b>✍️ Mission editor</b><p class="m">Create original lesson missions separately from the 500 template lessons.</p><div id="missionList"></div></div>
       <div class="card"><label for="missionTitle">Mission title</label><input id="missionTitle" class="field" maxlength="80" placeholder="Bold headline for a local bakery">
@@ -147,6 +180,7 @@ function show(t) {
   if (t === 'laptop') loan(); save(); scrollTo(0, 0);
   if (t === 'editor') loadMissionEditor();
   if (t === 'learn') loadPublishedMissions();
+  if (t === 'referrals') loadReferralSummary();
 }
 
 async function loadPublishedMissions() {
@@ -155,6 +189,22 @@ async function loadPublishedMissions() {
     const data = await response.json();
     if (!$('#publishedMissions')) return;
     $('#publishedMissions').innerHTML = data.missions && data.missions.length ? `<h3>Community missions</h3>${data.missions.map(mission => `<div class="card mission-row"><div><b>${mission.title}</b><div class="m">${mission.skill} · ${mission.client}</div></div><button class="ghost" onclick="previewMission('${mission.id}')">Preview</button></div>`).join('')}` : '';
+  } catch (e) {}
+}
+async function loadReferralSummary() {
+  if (!Account) return;
+  try {
+    const data = await referralRequest('summary');
+    S.referralCode = data.code;
+    S.referrals = data.referrals.map(referral => ({
+      code: referral.code,
+      status: referral.status,
+      qualified: referral.qualified,
+      at: referral.createdAt
+    }));
+    S.referralEarnings = data.earnings;
+    save();
+    if ($('#v')) $('#v').innerHTML = V.referrals();
   } catch (e) {}
 }
 async function previewMission(id) {
@@ -278,6 +328,16 @@ async function loadAccount() {
   try {
     Account = await accountRequest('me');
     Object.assign(S, Account.progress || {});
+    try {
+      const referral = await referralRequest('code');
+      S.referralCode = referral.code;
+    } catch (e) {}
+    if (S.pendingReferral) {
+      try {
+        await referralRequest('register', { code: S.pendingReferral });
+        S.pendingReferral = '';
+      } catch (e) {}
+    }
     save();
   } catch (e) { Account = null; }
 }
@@ -291,6 +351,13 @@ async function registerAccount() {
     }
     Account = result;
     Object.assign(S, Account.progress || {});
+    if (S.pendingReferral) {
+      try { await referralRequest('register', { code: S.pendingReferral }); S.pendingReferral = ''; } catch (e) {}
+    }
+    try {
+      const referral = await referralRequest('code');
+      S.referralCode = referral.code;
+    } catch (e) {}
     save();
     $('#accountMessage').textContent = 'Account created and progress sync is active.';
     show('me');
@@ -301,6 +368,10 @@ async function loginAccount() {
   try {
     Account = await accountRequest('login', { email, password, progress: S });
     Object.assign(S, Account.progress || {});
+    try {
+      const referral = await referralRequest('code');
+      S.referralCode = referral.code;
+    } catch (e) {}
     save();
     $('#accountMessage').textContent = 'Signed in. Your progress is syncing.';
     show('me');
@@ -322,6 +393,89 @@ async function logoutAccount() {
   localStorage.removeItem('emac_supabase_session');
   Account = null;
   show('me');
+}
+
+const REFERRAL_TIERS = [
+  { name: 'Starter', minimum: 0, rate: 5 },
+  { name: 'Level 1', minimum: 50, rate: 7 },
+  { name: 'Level 2', minimum: 100, rate: 10 },
+  { name: 'Level 3', minimum: 200, rate: 12 },
+  { name: 'Master', minimum: 500, rate: 15 }
+];
+
+function referralTier(projects = S.pass.length) {
+  return [...REFERRAL_TIERS].reverse().find(tier => projects >= tier.minimum) || REFERRAL_TIERS[0];
+}
+
+function ensureReferralCode() {
+  if (S.referralCode) return S.referralCode;
+  const seed = Account ? Account.id : String(Date.now()) + String(Math.random()).slice(2);
+  let hash = 2166136261;
+  for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  S.referralCode = `EMAC${(hash >>> 0).toString(36).toUpperCase().slice(-6).padStart(6, '0')}`;
+  save();
+  return S.referralCode;
+}
+
+async function copyReferralLink() {
+  const code = ensureReferralCode();
+  const link = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    announce('Referral link copied.');
+  } catch (e) {
+    const field = $('#referralLink');
+    if (field) { field.value = link; field.select(); }
+  }
+  logEvent('referral_link_copied', { code });
+}
+
+async function shareReferral() {
+  const code = ensureReferralCode();
+  const link = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
+  const data = { title: 'Learn design with eMac Academy', text: 'Join my eMac design journey.', url: link };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else await navigator.clipboard.writeText(link);
+    announce('Referral invite shared.');
+  } catch (e) {
+    await copyReferralLink();
+  }
+  logEvent('referral_invite_shared', { code });
+}
+
+function applyReferralCode(code) {
+  if (!code) return;
+  S.pendingReferral = code.slice(0, 16).toUpperCase();
+  save();
+}
+
+async function registerReferral() {
+  const code = ($('#referralCodeInput') || {}).value.trim().toUpperCase();
+  if (!code) return;
+  if (!Account) { applyReferralCode(code); announce('Create an account to apply this referral.'); show('me'); return; }
+  try {
+    const data = await accountRequest('save', { name: S.name || Account.name, progress: S });
+    const result = await referralRequest('register', { code });
+    S.pendingReferral = '';
+    S.referrals = [...(S.referrals || []), { code, status: 'joined', at: new Date().toISOString(), qualified: false }];
+    save();
+    $('#referralMessage').textContent = result.message;
+  } catch (e) {
+    if ($('#referralMessage')) $('#referralMessage').textContent = e.message;
+  }
+}
+
+async function referralRequest(action, body = {}) {
+  const response = await fetch(`api/referrals/${action}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Referral request failed.');
+  return data;
 }
 
 async function missionRequest(action, body = {}) {

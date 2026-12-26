@@ -71,6 +71,13 @@ status and timestamps.
 
 Both endpoints use `Cache-Control: no-store` and do not expose secrets or configuration values.
 
+## Referral network
+
+The app includes invite links, referral joining, level-linked success-share tiers and a referral dashboard.
+Shares are only eligible after client-funded work is approved and paid; practice projects and sign-ups never
+create earnings. The Supabase migration adds referral and ledger tables with row-level security. Earnings
+insertion and approval must remain on a privileged server or payment webhook.
+
 ## Vercel and Supabase deployment
 
 The repository includes a static Vercel configuration and a Supabase migration:

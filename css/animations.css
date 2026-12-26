@@ -1,0 +1,68 @@
+/* GPU-friendly reusable hover and entrance patterns. */
+.hover-card-lift,.hover-underline-center,.hover-3d-tilt,.hover-glow-pulse,
+.hover-image-zoom,.hover-border-trace,.hover-neon,.hover-ripple,.hover-shine,
+.hover-text-wave,.hover-magnetic,.hover-icon-bounce{
+  will-change:transform,opacity,box-shadow,filter;
+}
+
+.hover-card-lift{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
+.hover-card-lift:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 28px rgb(0 0 0 / 18%)}
+
+.hover-underline-center{position:relative}
+.hover-underline-center::after{content:"";position:absolute;left:50%;bottom:-2px;width:0;height:2px;background:currentColor;transition:width .25s ease,left .25s ease}
+.hover-underline-center:hover::after{width:100%;left:0}
+
+.hover-3d-tilt{transform-style:preserve-3d;transition:transform .2s ease,filter .2s ease}
+.hover-3d-tilt:hover{transform:perspective(600px) rotateX(6deg) rotateY(-6deg) scale(1.03);filter:brightness(1.08)}
+
+.hover-glow-pulse{transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.hover-glow-pulse:hover{transform:scale(1.025);box-shadow:0 0 0 1px rgb(53 208 127 / 55%),0 0 34px rgb(53 208 127 / 28%);filter:saturate(1.12)}
+
+.hover-image-zoom{overflow:hidden}
+.hover-image-zoom .motion-icon{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.hover-image-zoom:hover .motion-icon{transform:scale(1.18) rotate(-4deg)}
+
+.hover-border-trace{position:relative}
+.hover-border-trace::before{content:"";position:absolute;inset:0;border:2px solid transparent;border-radius:inherit;clip-path:inset(0 100% 100% 0);transition:clip-path .45s ease,border-color .45s ease}
+.hover-border-trace:hover::before{clip-path:inset(0);border-color:rgb(255 200 61 / 65%)}
+
+.hover-neon{transition:transform .25s ease,box-shadow .25s ease,color .25s ease}
+.hover-neon:hover{transform:translateY(-4px);color:#fff;box-shadow:0 0 12px rgb(124 92 255 / 70%),0 0 32px rgb(124 92 255 / 28%)}
+
+.hover-ripple{position:relative;overflow:hidden}
+.hover-ripple::after{content:"";position:absolute;width:160px;height:160px;left:var(--ripple-x,50%);top:var(--ripple-y,50%);border-radius:50%;background:rgb(255 255 255 / 14%);transform:translate(-50%,-50%) scale(0);opacity:0;transition:transform .5s ease,opacity .5s ease}
+.hover-ripple:hover::after{transform:translate(-50%,-50%) scale(1);opacity:1}
+
+.hover-shine{position:relative;overflow:hidden}
+.hover-shine::after{content:"";position:absolute;inset:-60% auto -60% -45%;width:32%;background:linear-gradient(90deg,transparent,rgb(255 255 255 / 24%),transparent);transform:rotate(18deg) translateX(-260%);transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.hover-shine:hover::after{transform:rotate(18deg) translateX(620%)}
+
+.hover-text-wave h2{transition:transform .25s cubic-bezier(.22,1,.36,1);transform-origin:left}
+.hover-text-wave:hover h2{transform:skewX(-5deg) scaleX(1.04);letter-spacing:.04em}
+
+.hover-magnetic{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.hover-magnetic:hover{transform:translate(var(--magnet-x,3px),var(--magnet-y,-3px))}
+
+.hover-icon-bounce .motion-icon{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.hover-icon-bounce:hover .motion-icon{animation:icon-bounce .55s cubic-bezier(.22,1,.36,1)}
+@keyframes icon-bounce{40%{transform:translateY(-12px) scale(1.08)}70%{transform:translateY(3px) scale(.96)}100%{transform:translateY(0) scale(1)}}
+
+.motion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.motion-card{min-height:170px;position:relative;border-radius:18px;padding:18px;background:linear-gradient(145deg,#23264a,#17182f);border:1px solid rgb(169 173 207 / 10%);overflow:hidden}
+.motion-card h2{margin:20px 0 4px;font-size:18px}.motion-card p{color:var(--mute);font-size:13px}
+.motion-number{position:absolute;right:14px;top:12px;color:rgb(169 173 207 / 50%);font-size:11px;font-weight:900}
+.motion-icon{height:54px;display:grid;place-items:center;width:54px;border-radius:16px;background:#2b2e52;font-size:28px}
+.motion-intro{background:linear-gradient(135deg,#34205f,#1a1c35 68%,#14523a)}
+.motion-intro h1{font-size:38px;margin:6px 0}
+
+.stagger-demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stagger-demo span{opacity:0;transform:translateY(14px);animation:stagger-in .55s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i)*90ms);padding:10px 14px;border-radius:99px;background:#2b2e52;font-weight:900}
+@keyframes stagger-in{to{opacity:1;transform:translateY(0)}}
+
+@media (max-width:420px){.motion-grid{grid-template-columns:1fr}.motion-card{min-height:150px}}
+@media (prefers-reduced-motion:reduce){
+  .hover-card-lift,.hover-underline-center,.hover-3d-tilt,.hover-glow-pulse,.hover-image-zoom,
+  .hover-border-trace,.hover-neon,.hover-ripple,.hover-shine,.hover-text-wave,.hover-magnetic,
+  .hover-icon-bounce,.ai-card,.stagger-demo span{transition:none!important;animation:none!important}
+  .stagger-demo span{opacity:1;transform:none}
+}

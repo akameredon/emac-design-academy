@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check js/app.js",
+  "buildCommand": "npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js",
   "outputDirectory": ".",
   "cleanUrls": true,
   "headers": [

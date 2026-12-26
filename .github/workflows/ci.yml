@@ -38,6 +38,12 @@ jobs:
           node --check js/match.js
           node --check js/studio.js
           node --check js/world.js
+          node --check js/fx.js
+          node --check api/runtime-config.js
+          node --check lib/supabase.js
+          node --check 'api/account/[action].js'
+          node --check 'api/missions/[action].js'
+          node --check 'api/referrals/[action].js'
           node --check .lovable-plugin/server.js
       - name: Run tests
         run: npm test

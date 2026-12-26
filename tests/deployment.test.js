@@ -12,6 +12,7 @@ test('Vercel config routes the static site and Supabase API handlers', () => {
   assert.ok(config.rewrites.some(rule => rule.source === '/api/runtime-config'));
   assert.ok(fs.existsSync(path.join(root, 'api/account/[action].js')));
   assert.ok(fs.existsSync(path.join(root, 'api/missions/[action].js')));
+  assert.ok(fs.existsSync(path.join(root, 'api/referrals/[action].js')));
   assert.ok(fs.existsSync(path.join(root, 'lib/supabase.js')));
 });
 
@@ -24,6 +25,8 @@ test('Supabase migration matches deployed academy tables and enforces least-priv
   assert.match(sql, /enable row level security/);
   assert.match(sql, /revoke all on public\.academy_profiles from anon, authenticated/i);
   assert.match(sql, /grant select on public\.academy_missions to anon, authenticated/i);
+  assert.match(sql, /academy_referrals/);
+  assert.match(sql, /academy_referral_earnings/);
   assert.doesNotMatch(sql, /create table if not exists public\.emac_/);
 });
 

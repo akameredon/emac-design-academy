@@ -81,6 +81,36 @@ test('server: rooms survive a restart and retain seat tokens', async t => {
   assert.strictEqual(room.players.length, 2);
 });
 
+test('server: referral code requires an account and prevents self-referral', async t => {
+  await new Promise(r => server.listen(0, r)); t.after(() => server.close());
+  const base = `http://localhost:${server.address().port}`;
+  const register = async email => {
+    const response = await fetch(`${base}/api/account/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: 'safe-password', name: 'Designer', progress: {} })
+    });
+    return { response, data: await response.json(), cookie: response.headers.get('set-cookie').split(';')[0] };
+  };
+  const first = await register(`referrer-${Date.now()}@example.com`);
+  const second = await register(`referred-${Date.now()}@example.com`);
+  const codeResponse = await fetch(`${base}/api/referrals/code`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: first.cookie },
+    body: '{}'
+  });
+  assert.strictEqual(codeResponse.status, 200);
+  const code = await codeResponse.json();
+  const registerReferral = await fetch(`${base}/api/referrals/register`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: second.cookie },
+    body: JSON.stringify({ code: code.code })
+  });
+  assert.strictEqual(registerReferral.status, 200);
+  const self = await fetch(`${base}/api/referrals/register`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: first.cookie },
+    body: JSON.stringify({ code: code.code })
+  });
+  assert.strictEqual(self.status, 400);
+});
+
 test('server: approved designer can draft and publish missions', async t => {
   await new Promise(r => server.listen(0, r)); t.after(() => server.close());
   const base = `http://localhost:${server.address().port}`;

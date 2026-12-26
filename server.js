@@ -11,6 +11,7 @@ const DATA_DIR = process.env.EMAC_DATA_DIR || path.join(__dirname, '.data');
 const USERS_FILE = path.join(DATA_DIR, 'accounts.json');
 const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
 const MISSIONS_FILE = path.join(DATA_DIR, 'missions.json');
+const REFERRALS_FILE = path.join(DATA_DIR, 'referrals.json');
 const sessions = new Map();
 const EMOTES = ['😂', '🔥', '😱', '👏', '😤'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
@@ -151,6 +152,15 @@ function safeMission(body, owner) {
     updatedAt: new Date().toISOString()
   };
 }
+function readReferrals() {
+  try { return JSON.parse(fs.readFileSync(REFERRALS_FILE, 'utf8')); } catch (e) { return { referrals: [], earnings: [] }; }
+}
+function writeReferrals(data) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const temp = REFERRALS_FILE + '.tmp';
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2));
+  fs.renameSync(temp, REFERRALS_FILE);
+}
 function cookieToken(req) {
   const cookie = req.headers.cookie || '';
   const pair = cookie.split(';').map(v => v.trim()).find(v => v.startsWith('emac_session='));
@@ -235,6 +245,41 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true });
     }
     if (action === 'mine') return send(res, 200, { missions: missions.filter(item => item.owner === user.id) });
+  }
+
+  if (code === 'referrals') {
+    const session = sessionUser(req);
+    if (!session) return send(res, 401, { error: 'Sign in to use referrals.' });
+    const users = readUsers();
+    const user = users[session.id];
+    if (!user) return send(res, 401, { error: 'Account not found.' });
+    const referralCode = `EMAC${crypto.createHash('sha256').update(user.id).digest('hex').slice(0, 6).toUpperCase()}`;
+    const store = readReferrals();
+    if (action === 'code') return send(res, 200, { code: referralCode });
+    if (action === 'summary') {
+      const referrals = store.referrals.filter(item => item.referrerId === user.id);
+      const earnings = store.earnings.filter(item => item.referrerId === user.id);
+      return send(res, 200, {
+        code: referralCode,
+        joined: referrals.length,
+        qualified: referrals.filter(item => item.qualified).length,
+        earnings: earnings.reduce((sum, item) => sum + item.amount, 0),
+        referrals,
+        ledger: earnings
+      });
+    }
+    if (action === 'register') {
+      const supplied = String(body.code || '').trim().toUpperCase().slice(0, 16);
+      if (!supplied) return send(res, 400, { error: 'Enter a referral code.' });
+      const referrer = Object.values(users).find(item => `EMAC${crypto.createHash('sha256').update(item.id).digest('hex').slice(0, 6).toUpperCase()}` === supplied);
+      if (!referrer) return send(res, 404, { error: 'Referral code not found.' });
+      if (referrer.id === user.id) return send(res, 400, { error: 'You cannot refer yourself.' });
+      if (store.referrals.some(item => item.referredId === user.id)) return send(res, 409, { error: 'This account already has a referral.' });
+      store.referrals.push({ referrerId: referrer.id, referredId: user.id, code: supplied, status: 'joined', qualified: false, createdAt: new Date().toISOString() });
+      writeReferrals(store);
+      return send(res, 200, { ok: true, message: 'Referral applied. Success shares require approved client-paid work.' });
+    }
+    return send(res, 404, { error: 'Referral action not found.' });
   }
 
   if (code === 'account') {
