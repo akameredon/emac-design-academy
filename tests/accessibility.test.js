@@ -23,6 +23,9 @@ test('learner navigation and lesson controls have accessible names and state', (
   assert.match(app, /aria-label=\{\`\$\{completion\}% course progress\`\}/);
   assert.match(app, /aria-pressed=\{activeModule===index\}/);
   assert.match(app, /aria-label="Visual design practice board"/);
+  assert.match(app, /aria-modal="true"/);
+  assert.match(app, /onSubmit=\{submitAccount\}/);
+  assert.match(app, /accountRequest\('save'/);
   assert.match(player, /aria-label=\{\`Animated visual lesson:/);
   assert.match(player, /aria-label=\{\`Show \$\{label\} frame\`\}/);
   assert.match(player, /aria-label=\{playing\?'Pause animation':'Play animation'\}/);
