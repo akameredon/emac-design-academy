@@ -171,33 +171,6 @@ V.play = () => {
   <div id="err" class="m" style="margin-top:8px">Use a nickname, not your full name.</div></div>`;
 };
 
-async function online(kind) {
-  const name = playerName(), code = (($('#code') || {}).value || '').trim().toUpperCase();
-  try {
-    const seat = await post(kind === 'join' ? `${encodeURIComponent(code)}/join` : kind, { name });
-    sessionStorage.emacArena = JSON.stringify(seat);
-    leaveArena(); A$ = { remote: true, ...seat, seen: '' };
-    A$.source = new EventSource(`api/${seat.code}/events?token=${seat.token}`);
-    A$.source.onmessage = e => onState(JSON.parse(e.data));
-    A$.source.onerror = () => { const err = $('#err'); if (err) err.textContent = 'Connection interrupted. Rejoining automatically…'; };
-    // The server only sends changes, so the clock counts down here.
-    A$.timer = setInterval(() => { if (A$ && $('#clock')) $('#clock').textContent = Math.max(0, Math.ceil((A$.end - Date.now()) / 1000)); }, 250);
-  } catch (e) {
-    $('#err').textContent = e instanceof TypeError || e instanceof SyntaxError ? 'Online play needs the game server. Play the robot for now.' : e.message;
-  }
-}
-
-function reconnectArena() {
-  let seat;
-  try { seat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (e) {}
-  if (!seat || !seat.code || !seat.token) { show('play'); return; }
-  leaveArena();
-  A$ = { remote: true, ...seat, seen: '' };
-  A$.source = new EventSource(`api/${seat.code}/events?token=${seat.token}`);
-  A$.source.onmessage = e => onState(JSON.parse(e.data));
-  A$.source.onerror = () => { const err = $('#err'); if (err) err.textContent = 'Connection interrupted. Rejoining automatically…'; };
-  A$.timer = setInterval(() => { if (A$ && $('#clock')) $('#clock').textContent = Math.max(0, Math.ceil((A$.end - Date.now()) / 1000)); }, 250);
-}
 function localMatch() {
   const name = playerName(); leaveArena();
   const room = Match.create('LOCAL', Math.floor(Math.random() * 4));
