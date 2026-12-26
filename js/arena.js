@@ -90,7 +90,7 @@ async function createOnlineRoom(name) {
   try { await subscribe(channel); } catch (error) { client.removeChannel(channel).catch(() => {}); throw error; }
   leaveArena();
   A$ = host;
-  sessionStorage.emacArena = JSON.stringify({ code });
+  sessionStorage.emacArena = JSON.stringify({ code, host: true });
   onState(Match.view(room, Date.now()));
   host.timer = setInterval(() => {
     if (A$ !== host) return;
@@ -102,7 +102,7 @@ async function joinOnlineRoom(name, code) {
   if (!/^[A-Z2-9]{8}$/.test(code)) throw new Error('Enter the 8-character room code.');
   const client = await realtimeClient();
   const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
-  const clientId = randomId();
+  let previousSeat = null;\n  try { previousSeat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (_) {}\n  const clientId = previousSeat && previousSeat.code === code && previousSeat.clientId ? previousSeat.clientId : randomId();
   let seatResolve, latestState = null, joinTimeout = null;
   const seatPromise = new Promise(resolve => { seatResolve = resolve; });
   channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
@@ -124,7 +124,7 @@ async function joinOnlineRoom(name, code) {
     clearTimeout(joinTimeout);
     leaveArena();
     A$ = { remote: true, host: false, code, id: seat.id, token: seat.token, channel, client, seen: '' };
-    sessionStorage.emacArena = JSON.stringify({ code });
+    sessionStorage.emacArena = JSON.stringify({ code, clientId });
     if (latestState) onState(latestState);
   } catch (error) {
     clearTimeout(joinTimeout);
@@ -146,7 +146,7 @@ async function online(kind) {
 function reconnectArena() {
   let seat;
   try { seat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (e) {}
-  if (!seat || !seat.code) { show('play'); return; }
+  if (!seat || !seat.code || seat.host) { show('play'); return; }
   if ($('#code')) $('#code').value = seat.code;
   online('join');
 }
@@ -157,7 +157,7 @@ V.play = () => {
   let reconnect = '';
   try {
     const seat = JSON.parse(sessionStorage.emacArena || 'null');
-    if (seat && seat.code) reconnect = `<button class="wide ghost" onclick="reconnectArena()">🔄 Rejoin room ${seat.code}</button>`;
+    if (seat && seat.code && !seat.host) reconnect = `<button class="wide ghost" onclick="reconnectArena()">🔄 Rejoin room ${seat.code}</button>`;
   } catch (e) {}
   return `<div class="card hero"><div style="font-size:64px">⚔️</div><h1>Design Arena</h1><p>Same mission. Same clock. Best design survives.</p></div>
   <div class="card"><label for="name" class="sr-only">Game nickname</label><input id="name" class="field" maxlength="14" placeholder="Game nickname" aria-label="Game nickname">
