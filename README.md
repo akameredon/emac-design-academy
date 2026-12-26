@@ -31,7 +31,7 @@ The visual academy is built from `gamified.source.html` and `src/gamified/`. The
 
 The visual redesign does not delete or migrate account records, learner records, server data, database tables, API routes, or existing local-storage keys. The previous game, generated lesson library and related source files remain in the repository as dormant legacy code for compatibility and recovery; they are not linked from the public academy entry point.
 
-The current visual-course completion key remains `emac-ai-design-modules`. Do not clear browser storage or replace account/progress stores as part of a visual redesign.
+The current visual-course completion key remains `emac-ai-design-modules`. Existing learner sign-in and registration are available from the compact account panel. Visual study completion syncs to the existing account progress JSON under the additive `visualModules` key; other progress fields and browser storage keys are retained. Do not clear browser storage or replace account/progress stores as part of a visual redesign.
 
 ## Hosting and configuration
 
