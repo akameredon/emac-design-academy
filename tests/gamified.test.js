@@ -30,6 +30,7 @@ test('gamified UI includes 2027 dark tokens and reduced motion', () => {
 test('gamified route is linked into the primary app', () => {
   assert.match(read('js/world.js'), /gamified\.html/);
   assert.match(read('server.js'), /gamified\\\.html/);
+  assert.match(read('index.html'), /location\.replace\('gamified\.html'/);
 });
 
 test('Astra interface includes adaptive agent states and native transitions', () => {

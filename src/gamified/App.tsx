@@ -334,7 +334,7 @@ export default function App() {
     <main className="astra-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <header className="astra-status">
-        <a className="astra-brand" href="/" aria-label="Return to eMac Academy">
+        <a className="astra-brand" href="/index.html?legacy=1" aria-label="Return to the legacy eMac Academy app">
           <span className="brand-mark" aria-hidden="true">e</span>
           <span><strong>eMac</strong><small>Design Academy</small></span>
         </a>

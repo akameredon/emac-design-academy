@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="css/animations.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
+<script>
+  if (!new URLSearchParams(location.search).has('legacy')) {
+    location.replace('gamified.html' + location.search + location.hash);
+  }
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
