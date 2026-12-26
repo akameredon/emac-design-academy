@@ -31,7 +31,6 @@ function ArtworkScene({ moduleIndex, frame }: { moduleIndex: number; frame: numb
   return (
     <svg className={`lesson-art lesson-art-${moduleIndex} frame-${frame}`} viewBox="0 0 720 470" role="img" aria-label={`${stages[moduleIndex][frame]} visual demonstration`}>
       <defs>
-        <linearGradient id="lessonGlow" x1="0" y1="0" x2="1" y2="1"><stop stopColor={palette[1]} /><stop offset="1" stopColor={palette[0]} /></linearGradient>
         <radialGradient id="lessonOrb"><stop stopColor="#fff3d4" /><stop offset=".3" stopColor={palette[2]} /><stop offset="1" stopColor={palette[1]} /></radialGradient>
         <filter id="lessonShadow"><feGaussianBlur stdDeviation="14" /></filter>
       </defs>
@@ -103,19 +102,46 @@ function ArtworkScene({ moduleIndex, frame }: { moduleIndex: number; frame: numb
 
 export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete }: Props) {
   const [frame, setFrame] = useState(0);
+  const [visited, setVisited] = useState<number[]>([0]);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => { setFrame(0); setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, [moduleIndex]);
+
   useEffect(() => {
-    if (!playing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => setFrame(value => (value + 1) % 4), 2600);
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => { setReducedMotion(query.matches); setPlaying(!query.matches); };
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+
+  useEffect(() => {
+    setFrame(0);
+    setVisited([0]);
+    setPlaying(!reducedMotion);
+  }, [moduleIndex, reducedMotion]);
+
+  const showFrame = (nextFrame: number) => {
+    setFrame(nextFrame);
+    setVisited(value => value.includes(nextFrame) ? value : [...value, nextFrame]);
+  };
+
+  useEffect(() => {
+    if (!playing || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      setFrame(value => {
+        const nextFrame = (value + 1) % 4;
+        setVisited(seen => seen.includes(nextFrame) ? seen : [...seen, nextFrame]);
+        return nextFrame;
+      });
+    }, 2600);
     return () => window.clearInterval(timer);
-  }, [playing, moduleIndex]);
-  const next = () => setFrame(value => (value + 1) % 4);
+  }, [playing, reducedMotion, moduleIndex]);
+
+  const canComplete = visited.length === 4;
   return (
     <section className="visual-lesson glass-panel" aria-label={`Animated visual lesson: ${moduleTitle}`}>
       <div className="visual-lesson-head">
         <div><span className="section-overline">WATCH · SEE · MAKE</span><h2>{moduleTitle}</h2></div>
-        <span className="lesson-live"><i /> ANIMATED</span>
+        <span className="lesson-live"><i /> VISUAL</span>
       </div>
       <div className="visual-stage">
         <ArtworkScene moduleIndex={moduleIndex} frame={frame} />
@@ -123,15 +149,15 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
         <div className="visual-stage-index">0{frame+1} <span>/ 04</span></div>
       </div>
       <div className="visual-timeline" aria-label="Lesson sequence">
-        {stages[moduleIndex].map((label,index)=><button type="button" key={label} className={frame===index?'active':''} onClick={()=>setFrame(index)} aria-label={`Show ${label} frame`}><span>{label}</span></button>)}
+        {stages[moduleIndex].map((label,index)=><button type="button" key={label} className={frame===index?'active':''} onClick={()=>showFrame(index)} aria-label={`Show ${label} frame`} aria-pressed={frame===index}><span>{label}</span></button>)}
       </div>
       <div className="visual-controls">
-        <button type="button" className="secondary-button" onClick={()=>setPlaying(value=>!value)}>{playing?'Pause':'Play'} <span>{playing?'Ⅱ':'▶'}</span></button>
-        <button type="button" className="secondary-button" onClick={()=>setFrame(0)}>Replay ↺</button>
-        <button type="button" className="primary-button" onClick={next}>Next frame <span>↗</span></button>
-        <button type="button" className="lesson-complete" onClick={onComplete}>{completed?'COMPLETED ✓':'COMPLETE LESSON ✓'}</button>
+        <button type="button" className="secondary-button" onClick={()=>setPlaying(value=>!value)} aria-label={playing?'Pause animation':'Play animation'}>{playing?'Ⅱ':'▶'}</button>
+        <button type="button" className="secondary-button" onClick={()=>showFrame(0)} aria-label="Replay lesson">↺</button>
+        <button type="button" className="primary-button" onClick={()=>showFrame((frame+1)%4)} aria-label="Next lesson scene">→</button>
+        <button type="button" className="lesson-complete" disabled={!canComplete && !completed} onClick={onComplete}>{completed?'✓':'FINISH'}</button>
       </div>
-      <p className="visual-lesson-note">Animated visual demonstration · 4 scenes</p>
+      <div className="visual-lesson-progress" role="progressbar" aria-label="Lesson scenes viewed" aria-valuemin={0} aria-valuemax={4} aria-valuenow={visited.length}><span style={{width:`${visited.length*25}%`}}/></div>
     </section>
   );
 }
