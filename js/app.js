@@ -133,6 +133,7 @@ const V = {
       <a class="wide" href="docs/roadmap.md" style="display:block;text-align:center;text-decoration:none"><button class="wide">📄 Open full developer roadmap</button></a>`;
   },
   referrals() {
+    if (!Account) return `<div class="card"><h2>eMac Referral Network</h2><p class="m">Sign in or create a learner account before generating or applying a referral code.</p><button class="g" onclick="show('me')">Sign in / Create account</button></div>`;
     const code = ensureReferralCode();
     const tier = referralTier();
     const link = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
@@ -415,13 +416,7 @@ function referralTier(projects = S.pass.length) {
 }
 
 function ensureReferralCode() {
-  if (S.referralCode) return S.referralCode;
-  const seed = Account ? Account.id : String(Date.now()) + String(Math.random()).slice(2);
-  let hash = 2166136261;
-  for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-  S.referralCode = `EMAC${(hash >>> 0).toString(36).toUpperCase().slice(-6).padStart(6, '0')}`;
-  save();
-  return S.referralCode;
+  return Account ? (S.referralCode || '') : '';
 }
 
 async function copyReferralLink() {
@@ -474,10 +469,11 @@ async function registerReferral() {
 }
 
 async function referralRequest(action, body = {}) {
-  const response = await fetch(`api/referrals/${action}`, {
+  const session = readAuthSession();
+  const response = await fetch(`/api/referrals/${action}`, {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(session && session.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
     body: JSON.stringify(body)
   });
   const data = await response.json();
