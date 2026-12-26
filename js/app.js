@@ -51,15 +51,36 @@ function say(text) {
   });
 }
 
+const episodeCard = () => `<div class="card step"><div class="big">${Story.HERO.face}📱</div><div style="flex:1"><b>Episode 1: Lights Off</b><div class="m">${Story.HERO.intro}</div></div><button class="g" onclick="episode()">▶️</button></div>`;
+
+function episode() {
+  stop(); const first = Story.EPISODE_1[0];
+  $('#v').innerHTML = `<div class="card" style="text-align:center"><button class="ghost" style="float:left" onclick="show('learn')">←</button><b>Episode 1: Lights Off</b>
+    <div style="clear:both;padding-top:14px"><div id="prop" style="font-size:44px">${first[3]}</div><div id="face" style="font-size:110px">${first[0]}</div><b id="who">${first[1]}</b><p id="line" style="min-height:66px;margin-top:6px"></p></div>
+    <div class="bar"><i id="p" style="width:0"></i></div><button onclick="playEpisode()">▶️ Play with voice</button></div>`;
+  scrollTo(0, 0);
+}
+async function playEpisode() {
+  stop(); const me = run;
+  for (let i = 0; i < Story.EPISODE_1.length; i++) {
+    const [face, who, line, prop] = Story.EPISODE_1[i];
+    $('#face').textContent = face; $('#who').textContent = who; $('#line').textContent = line; $('#prop').textContent = prop;
+    $('#face').animate([{ transform: 'scale(.6) rotate(-8deg)' }, { transform: 'scale(1)' }], 400);
+    $('#p').style.width = (i + 1) / Story.EPISODE_1.length * 100 + '%';
+    await say(line); if (me !== run) return;
+  }
+  project(0, true); // action straight after the video
+}
+
 let track = 0;
 const V = {
   learn() {
-    if (!S.paid) return `<div class="card" style="text-align:center"><div style="font-size:70px">🎟️</div><h2>₦${N(A.ENTRY_FEE)} once</h2>
+    if (!S.paid) return episodeCard() + `<div class="card" style="text-align:center"><div style="font-size:70px">🎟️</div><h2>₦${N(A.ENTRY_FEE)} once</h2>
       <p>🎬 500 lessons · 🛠️ 500 projects</p><p class="m">Paid work only after ${A.PROJECTS_TO_UNLOCK} projects, and only when a client pays. Not guaranteed.</p>
       <div class="row" style="justify-content:center"><button class="g" onclick="S.paid=true;show('learn')">Simulate payment (demo)</button></div></div>`;
     const list = A.lessons.filter(l => l.client === track);
     const next = A.lessons.find(l => !S.pass.includes(l.id));
-    return `<div class="card">📁 <b>${S.pass.length}</b>/500<div class="bar"><i style="width:${S.pass.length / 5}%"></i></div>
+    return episodeCard() + `<div class="card">📁 <b>${S.pass.length}</b>/500<div class="bar"><i style="width:${S.pass.length / 5}%"></i></div>
       ${next ? `<button class="g" onclick="lesson(${next.id})">▶️ Continue</button>` : '🏆'}</div>
       <div class="row" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px">${A.CLIENTS.map((c, i) => `<button class="ghost ${i === track ? 'on' : ''}" aria-label="${c[1]}" style="font-size:24px" onclick="track=${i};show('learn')">${c[0]}</button>`).join('')}</div>
       <p style="margin-bottom:8px"><b>${A.CLIENTS[track][1]}</b></p><div class="grid">${list.map(l => `<button class="tile" onclick="lesson(${l.id})"><div class="big">${l.icon}</div><b>${l.name}</b><div>${S.pass.includes(l.id) ? '✅' : S.done.includes(l.id) ? '⭐' : '▶️'}</div></button>`).join('')}</div>`;
@@ -106,33 +127,39 @@ async function play(id) {
     await say(l.voice[i]); if (me !== run) return;
   }
   if (!S.done.includes(id)) S.done.push(id);
-  save(); $('#go').disabled = false;
+  save(); project(id); // the project opens as soon as the video ends
 }
 
-let P, current;
-function project(id) {
-  stop(); current = A.lessons[id]; P = A.startState(current);
+let P, current, story = false, tries = 0;
+function project(id, fromStory = false) {
+  stop(); current = A.lessons[id]; P = A.startState(current); story = fromStory; tries = 0;
   // Show the skill's controls plus two distractors.
   const need = Object.keys(current.target), others = Object.keys(A.CONTROLS).filter(k => !need.includes(k));
   const keys = [...need, others[id % others.length], others[(id + 5) % others.length]].sort();
   $('#v').innerHTML = `<div class="card">📋 ${current.icon} <b>${current.name}</b><br>${need.map(k => `${A.CONTROLS[k][0]} ${current.target[k]}`).join(' · ')}
     <div id="fly" class="flyer" style="margin:8px 0"></div>
     ${keys.map(k => `<div class="ctl" data-k="${k}"><span>${A.CONTROLS[k][0]}</span>${A.CONTROLS[k][1].map((v, i) => `<button class="ghost ${P[k] === v ? 'on' : ''}" onclick="pick('${k}',${i})">${v}</button>`).join('')}</div>`).join('')}
-    <div class="row"><button class="g" onclick="grade()">✅ Check</button><button class="ghost" onclick="show('learn')">🏠</button><b id="res"></b></div><div id="next" class="row"></div></div>`;
+    <div class="row"><button class="g" onclick="grade()">✅ Check</button><button class="ghost" onclick="show('learn')">🏠</button><b id="res"></b></div><div id="react" style="margin-top:8px"></div><div id="next" class="row"></div><div id="result" style="margin-top:8px"></div></div>`;
   paint($('#fly'), current, P); scrollTo(0, 0);
 }
 function pick(k, i) {
   P[k] = A.CONTROLS[k][1][i];
   [...document.querySelectorAll(`[data-k=${k}] button`)].forEach((b, n) => b.classList.toggle('on', n === i));
   paint($('#fly'), current, P);
+  $('#result').innerHTML = ''; $('#next').innerHTML = ''; $('#react').innerHTML = ''; $('#res').textContent = '';
 }
 function grade() {
   const r = A.check(current, P);
   $('#res').textContent = r.map(x => A.CONTROLS[x.key][0] + (x.ok ? '✔' : '✖')).join(' ');
-  if (r.every(x => x.ok)) {
+  const passed = r.every(x => x.ok);
+  $('#react').innerHTML = `<b>${passed ? '😲' : '🧐'} Oga Revision:</b> ${Story.reaction(passed, current.id + tries++)}`;
+  $('#next').innerHTML = ''; $('#result').innerHTML = '';
+  if (passed) {
     if (!S.pass.includes(current.id)) { S.pass.push(current.id); party(); }
     save();
-    if (current.id + 1 < A.lessons.length) $('#next').innerHTML = `<button onclick="lesson(${current.id + 1})">Next lesson ▶️</button>`;
+    if (story) $('#next').innerHTML = `<div>😱 <b>To be continued…</b><p>${Story.CLIFFHANGER}</p></div>`;
+    else if (current.id + 1 < A.lessons.length) $('#next').innerHTML = `<button onclick="lesson(${current.id + 1})">Next lesson ▶️</button>`;
+    showResult($('#result'), current, P);
   }
 }
 function job(i, each) {
