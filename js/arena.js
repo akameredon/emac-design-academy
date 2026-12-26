@@ -14,7 +14,7 @@ function leaveArena() {
   A$ = null; onDesign = null; stop();
 }
 const playerName = () => { const n = ($('#name') && $('#name').value) || S.name || 'Player'; S.name = n.slice(0, 14); save(); return S.name; };
-function roomCode() {
+function randomId() {\n  if (crypto.randomUUID) return randomId();\n  return [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');\n}\nfunction roomCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(8);
   crypto.getRandomValues(bytes);
@@ -99,7 +99,7 @@ async function joinOnlineRoom(name, code) {
   const client = await realtimeClient();
   const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
   const clientId = crypto.randomUUID();
-  let seatResolve, seatReject, latestState = null;
+  let seatResolve, latestState = null, joinTimeout = null;
   const seatPromise = new Promise((resolve, reject) => { seatResolve = resolve; seatReject = reject; });
   channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
     if (payload && payload.clientId === clientId) seatResolve(payload);
@@ -115,7 +115,7 @@ async function joinOnlineRoom(name, code) {
     await broadcast(channel, 'join_request', { clientId, name });
     const seat = await Promise.race([
       seatPromise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Room not found or host is offline. Ask the host to reopen the room.')), 10000))
+      new Promise((_, reject) => { joinTimeout = setTimeout(() => reject(new Error('Room not found or host is offline. Ask the host to reopen the room.')), 10000); })
     ]);
     leaveArena();
     A$ = { remote: true, host: false, code, id: seat.id, token: seat.token, channel, client, seen: '' };

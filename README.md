@@ -1,3 +1,7 @@
+## Hosting and multiplayer
+
+The production site is served as static files plus Vercel serverless API routes. Accounts and learner progress are stored in Supabase Auth and Postgres. Online Arena rooms use Supabase Realtime Broadcast: the room creator's browser is the temporary match host, so the creator must keep that tab open. The host-authoritative browser model is suitable for prototype play, not cheat-proof competitive tournaments. Robot practice works without Realtime.
+
 # eMac Design Academy (prototype)
 
 Smartphone AI design school: 500 short animated lessons with voiceover, a design project after each,
