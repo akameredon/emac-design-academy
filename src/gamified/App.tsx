@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
-type Answer = { id: 'a' | 'b' | 'c'; label: string };
+type Answer = { id: 'a' | 'b' | 'c' | 'd'; label: string };
 type RecognitionLike = {
   continuous: boolean;
   interimResults: boolean;
@@ -13,10 +13,28 @@ type RecognitionLike = {
   onerror: (() => void) | null;
 };
 
-const answers: Answer[] = [
-  { id: 'a', label: 'Make one element clearly dominant' },
-  { id: 'b', label: 'Add more decoration everywhere' },
-  { id: 'c', label: 'Give every element the same size' }
+const uiuxChapters: Array<{
+  chapter: number;
+  kicker: string;
+  title: string;
+  summary: string;
+  prompt: string;
+  answers: Answer[];
+  correct: Answer['id'];
+  concept: string;
+  visual: 'journey' | 'ui' | 'ux' | 'wireframe' | 'visual' | 'architecture' | 'testing';
+}> = [
+  { chapter: 1, kicker: 'Introduction', title: 'Meet Sam: a curious product thinker', summary: 'A bad website shows why design is more than decoration.', prompt: 'What was the first problem Sam noticed?', answers: [{id:'a',label:'The interface was hard to read and use'}, {id:'b',label:'The website had no computer'}, {id:'c',label:'Sam did not have a phone'}, {id:'d',label:'The app worked too quickly'}], correct:'a', concept:'UI and UX begin with a real human problem.', visual:'journey' },
+  { chapter: 2, kicker: 'UI + UX', title: 'What do UI and UX mean?', summary: 'UI is the presentation; UX is how effective and enjoyable the experience feels.', prompt: 'Which pair describes UI and UX?', answers: [{id:'a',label:'UI is the look; UX is the experience'}, {id:'b',label:'UI is code; UX is money'}, {id:'c',label:'UI is testing; UX is color only'}, {id:'d',label:'UI and UX are the same'}], correct:'a', concept:'UI presentation and UX experience work together.', visual:'ui' },
+  { chapter: 3, kicker: 'Interface', title: 'How should an interface communicate?', summary: 'A strong UI makes actions obvious and familiar.', prompt: 'Which button would be easiest to understand?', answers: [{id:'a',label:'A large, clearly labeled “Add assignment” button'}, {id:'b',label:'A tiny unlabeled icon'}, {id:'c',label:'Three flashing options'}, {id:'d',label:'A hidden action in the footer'}], correct:'a', concept:'Clear labels, size and familiar icons reduce effort.', visual:'ui' },
+  { chapter: 4, kicker: 'Experience', title: 'What makes an experience feel good?', summary: 'Good UX helps a person complete a goal with confidence and low frustration.', prompt: 'What is the best sign of good UX?', answers: [{id:'a',label:'Users can find and complete tasks easily'}, {id:'b',label:'The page contains the most content'}, {id:'c',label:'Every color is bright'}, {id:'d',label:'Navigation is unpredictable'}], correct:'a', concept:'Measure ease, clarity and confidence—not visual density.', visual:'ux' },
+  { chapter: 5, kicker: 'User research', title: 'Understand users before choosing solutions', summary: 'Sam asked, observed and surveyed users instead of guessing.', prompt: 'What should happen first in this process?', answers: [{id:'a',label:'Ask how users organize homework today'}, {id:'b',label:'Launch every feature'}, {id:'c',label:'Choose brand colors first'}, {id:'d',label:'Copy another app exactly'}], correct:'a', concept:'Research exposes needs, pain points and current behavior.', visual:'journey' },
+  { chapter: 6, kicker: 'Wireframing', title: 'Sketch the structure before the style', summary: 'Wireframes define hierarchy and navigation without visual decoration.', prompt: 'Which belongs on the homework app wireframe?', answers: [{id:'a',label:'Large Add assignment and View calendar actions'}, {id:'b',label:'Final brand photography'}, {id:'c',label:'Production animation code'}, {id:'d',label:'Every possible setting'}], correct:'a', concept:'Wireframes answer where and what before how it looks.', visual:'wireframe' },
+  { chapter: 7, kicker: 'Visual design', title: 'Choose a calm, consistent look', summary: 'Soft pastels, readable type and familiar icons make visual design usable.', prompt: 'Which visual choice is strongest for this app?', answers: [{id:'a',label:'Soft color, clear type and recognizable icons'}, {id:'b',label:'Bright neon text on every screen'}, {id:'c',label:'Low-contrast captions'}, {id:'d',label:'A different font for every label'}], correct:'a', concept:'Visual design makes structure clear and consistent.', visual:'visual' },
+  { chapter: 8, kicker: 'Information architecture', title: 'Organize screens around real needs', summary: 'Frequent actions stay visible; less frequent actions move into supporting menus.', prompt: 'Where should a settings action likely live?', answers: [{id:'a',label:'In a secondary menu'}, {id:'b',label:'As the most prominent home action'}, {id:'c',label:'With no route at all'}, {id:'d',label:'Repeated on every paragraph'}], correct:'a', concept:'Information architecture creates logical, low-effort navigation.', visual:'architecture' },
+  { chapter: 9, kicker: 'Usability testing', title: 'Watch people use the prototype', summary: 'Usability testing reveals real friction that surveys and assumptions miss.', prompt: 'What should Sam observe during testing?', answers: [{id:'a',label:'Where users hesitate, fail or misunderstand'}, {id:'b',label:'Only whether they praise the colors'}, {id:'c',label:'Whether the prototype has every feature'}, {id:'d',label:'Only first impressions'}], correct:'a', concept:'Test behavior, collect evidence and iterate.', visual:'testing' },
+  { chapter: 10, kicker: 'Iteration', title: 'Turn feedback into a better product', summary: 'Sam enlarged the save action and added subject color coding, then tested again.', prompt: 'What comes after usability feedback?', answers: [{id:'a',label:'Prioritize changes, revise and test again'}, {id:'b',label:'Ignore feedback and ship'}, {id:'c',label:'Remove every navigation label'}, {id:'d',label:'Increase visual clutter'}], correct:'a', concept:'Great UI/UX is a repeatable learning loop.', visual:'testing' },
+  { chapter: 11, kicker: 'Knowledge check', title: 'Which tool is best for wireframes and app designs?', summary: 'Use the right tool for the stage: wireframe structure before visual polish.', prompt: 'Choose the best tool for creating wireframes and app designs.', answers: [{id:'a',label:'Google Forms'}, {id:'b',label:'Figma'}, {id:'c',label:'Canva'}, {id:'d',label:'Maze'}], correct:'b', concept:'Figma is a professional tool for digital wireframes and interface design.', visual:'wireframe' }
 ];
 
 function transitionView(update: () => void) {
@@ -149,15 +167,18 @@ export function AiHintDrawer({ onAction }: { onAction: (action: string) => void 
 export function LessonStage({ onHint }: { onHint: (action: string) => void }) {
   const [selected, setSelected] = useState<Answer['id'] | ''>('');
   const [checked, setChecked] = useState(false);
-  const [step, setStep] = useState(2);
+  const [step, setStep] = useState(1);
   const [mode, setMode] = useState<'Learn' | 'Practice' | 'Review'>('Learn');
-  const correct = selected === 'a';
+  const chapter = uiuxChapters[step - 1];
+  const answers = chapter.answers;
+  const correct = selected === chapter.correct;
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.key === '1') setSelected('a');
       if (event.key === '2') setSelected('b');
       if (event.key === '3') setSelected('c');
+      if (event.key === '4') setSelected('d');
       if (event.key === 'h') document.querySelector<HTMLButtonElement>('.copilot-toggle')?.click();
       if (event.key === 'Enter' && selected) setChecked(true);
     };
@@ -171,6 +192,12 @@ export function LessonStage({ onHint }: { onHint: (action: string) => void }) {
   });
   const check = () => transitionView(() => setChecked(true));
 
+  const goToChapter = (chapterNumber: number) => transitionView(() => {
+    setStep(chapterNumber);
+    setSelected('');
+    setChecked(false);
+  });
+
   return (
     <article className="lesson-stage" aria-labelledby="lesson-title">
       <div className="lesson-toolbar">
@@ -179,25 +206,44 @@ export function LessonStage({ onHint }: { onHint: (action: string) => void }) {
             <button type="button" role="tab" aria-selected={mode === item} className={mode === item ? 'active' : ''} onClick={() => setMode(item)} key={item}>{item}</button>
           ))}
         </div>
-        <div className="lesson-meta"><span>Lesson 02</span><strong>+40 XP</strong></div>
+        <label className="chapter-select">
+          <span>Chapter</span>
+          <select value={step} onChange={event => goToChapter(Number(event.target.value))}>
+            {uiuxChapters.map(item => <option key={item.chapter} value={item.chapter}>{item.chapter}. {item.title}</option>)}
+          </select>
+        </label>
+        <div className="lesson-meta"><span>UI / UX · {chapter.chapter} of 11</span><strong>+40 XP</strong></div>
       </div>
 
       <div className="lesson-scroll">
         <div className="lesson-heading">
-          <span className="panel-kicker emerald">Visual hierarchy</span>
-          <h1 id="lesson-title">What makes a design feel immediately clear?</h1>
-          <p>Choose the principle that creates a stronger first impression.</p>
+          <span className="panel-kicker emerald">{chapter.kicker}</span>
+          <h1 id="lesson-title">{chapter.title}</h1>
+          <p>{chapter.summary}</p>
         </div>
+        <p className="chapter-prompt">{chapter.prompt}</p>
 
         <div className="lesson-grid">
           <div className="flyer-workspace">
-            <div className="workspace-label"><span>Exercise</span><span>12:4:3</span></div>
-            <div className="flyer-canvas" aria-label="Bakery flyer exercise">
-              <span className="flyer-kicker">NEW · SATURDAY</span>
-              <strong>Fresh<br />Cakes</strong>
-              <small>Birthdays · Weddings · Delivery</small>
-              <button type="button" tabIndex={-1}>Order now</button>
-              <i className="decor decor-one" /><i className="decor decor-two" />
+            <div className="workspace-label"><span>{chapter.visual === 'wireframe' ? 'Wireframe' : 'Learning card'}</span><span>Chapter {chapter.chapter}</span></div>
+            <div className={`flyer-canvas concept-${chapter.visual}`} aria-label={`${chapter.kicker} concept exercise`}>
+              {chapter.visual === 'wireframe' ? (
+                <div className="wireframe-board">
+                  <div className="wireframe-nav"><i /><i /><i /></div>
+                  <div className="wireframe-layout"><div /><aside><b /><b /><b /></aside></div>
+                  <small>Figma · navigation · hierarchy</small>
+                </div>
+              ) : chapter.visual === 'testing' ? (
+                <div className="testing-board"><div className="test-phone"><i /><b /><b /><span /></div><div className="test-flow"><span>Observe</span><span>Measure</span><span>Revise</span></div></div>
+              ) : (
+                <>
+                  <span className="flyer-kicker">{chapter.kicker.toUpperCase()}</span>
+                  <strong>{chapter.title.split(':')[0]}</strong>
+                  <small>{chapter.concept}</small>
+                  <button type="button" tabIndex={-1}>{chapter.visual === 'journey' ? 'Meet Sam' : 'Apply principle'}</button>
+                  <i className="decor decor-one" /><i className="decor decor-two" />
+                </>
+              )}
             </div>
           </div>
 
@@ -222,16 +268,16 @@ export function LessonStage({ onHint }: { onHint: (action: string) => void }) {
         {checked && (
           <div className={`inline-result ${correct ? 'result-success' : 'result-retry'}`} role="status">
             <span className="result-mark" aria-hidden="true">{correct ? '✓' : '↻'}</span>
-            <div><strong>{correct ? 'Hierarchy restored' : 'One more look'}</strong><p>{correct ? 'The strongest element now leads the viewer naturally. +40 XP earned.' : 'Keep the action and details, but give the headline a clear visual lead.'}</p></div>
-            {correct && <button type="button" onClick={() => transitionView(() => setStep(value => Math.min(5, value + 1)))}>Continue</button>}
+            <div><strong>{correct ? 'Concept mastered' : 'Review the principle'}</strong><p>{correct ? `${chapter.concept} +40 XP earned.` : `Try again: ${chapter.concept}`}</p></div>
+            {correct && <button type="button" onClick={() => goToChapter(Math.min(uiuxChapters.length, step + 1))}>Next chapter</button>}
           </div>
         )}
       </div>
 
       <div className="lesson-footer">
-        <div className="step-track" aria-label={`Step ${step} of 5`}>
-          {[1, 2, 3, 4, 5].map(number => (
-            <button type="button" key={number} className={number <= step ? 'filled' : ''} onClick={() => setStep(number)} aria-label={`Go to step ${number}`} />
+        <div className="step-track" aria-label={`Chapter ${step} of ${uiuxChapters.length}`}>
+          {uiuxChapters.map(chapterItem => (
+            <button type="button" key={chapterItem.chapter} className={chapterItem.chapter <= step ? 'filled' : ''} onClick={() => goToChapter(chapterItem.chapter)} aria-label={`Go to chapter ${chapterItem.chapter}`} />
           ))}
         </div>
         <div className="footer-actions">

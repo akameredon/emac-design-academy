@@ -43,3 +43,13 @@ test('Astra interface includes adaptive agent states and native transitions', ()
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test('Astra learning stage includes the UI UX chapter course', () => {
+  const app = read('src/gamified/App.tsx');
+  assert.match(app, /uiuxChapters/);
+  assert.match(app, /Wireframing/);
+  assert.match(app, /Usability testing/);
+  assert.match(app, /Figma/);
+  assert.match(app, /Sam/);
+  assert.match(app, /Chapter/);
+});
