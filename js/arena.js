@@ -1,5 +1,5 @@
 /* The Arena: lobby, live match, coach and podium. */
-let A$ = null; // { remote, code, token, id, room, source, timer, state, seen }
+let A$ = null; // serverless Realtime room state; the room creator hosts the match
 const COACH = {
   Brief: 'Soldier! The client asked for words that are missing. Add them now!', Contrast: 'I cannot see your words! Change the colour. Move!',
   Margins: 'Something is falling off the edge. Pull it in!', 'No collisions': 'Your items are fighting. Separate them!',
@@ -8,30 +8,158 @@ const COACH = {
 
 function leaveArena() {
   if (!A$) return;
-  if (A$.source) A$.source.close();
-  clearInterval(A$.timer); A$ = null; onDesign = null; stop();
+  const current = A$;
+  clearInterval(current.timer);
+  if (current.channel && current.client) current.client.removeChannel(current.channel).catch(() => {});
+  A$ = null; onDesign = null; stop();
 }
-const post = async (path, body) => {
-  const r = await fetch('api/' + path, { method: 'POST', body: JSON.stringify(body) }), data = await r.json();
-  if (!r.ok) throw new Error(data.error);
-  return data;
-};
+const playerName = () => { const n = ($('#name') && $('#name').value) || S.name || 'Player'; S.name = n.slice(0, 14); save(); return S.name; };
+function roomCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(b => alphabet[b % alphabet.length]).join('');
+}
+async function realtimeClient() {
+  const client = await window.emacRealtimeReady;
+  if (!client) throw new Error('Supabase Realtime is unavailable. Check your connection, then use robot practice.');
+  return client;
+}
+function subscribe(channel) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Realtime connection timed out.')), 12000);
+    channel.subscribe(status => {
+      if (status === 'SUBSCRIBED') { clearTimeout(timeout); resolve(); }
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        clearTimeout(timeout); reject(new Error('Could not connect to the online room. Try again or play a robot.'));
+      }
+    });
+  });
+}
+async function broadcast(channel, event, payload) {
+  const result = await channel.send({ type: 'broadcast', event, payload });
+  if (result !== 'ok') throw new Error('Room message was not delivered.');
+}
+function applyHostAction(host, id, action, extra = {}) {
+  if (action === 'start' && id === 1) Match.start(host.room, Date.now());
+  else if (action === 'robot' && id === 1) Match.join(host.room, 'Robo-Oga', true);
+  else if (action === 'design') Match.submit(host.room, id, extra.doc, Date.now());
+  else if (action === 'emote' && ['😂', '🔥', '😱', '👏', '😤'].includes(extra.emote)) {
+    const player = host.room.players.find(p => p.id === id);
+    if (player) player.emote = extra.emote;
+  }
+}
+async function publishHostState(host) {
+  if (A$ !== host) return;
+  const state = Match.view(host.room, Date.now());
+  onState(state);
+  try { await broadcast(host.channel, 'state', { state }); } catch (error) {
+    const err = $('#err'); if (err) err.textContent = 'Room connection interrupted. Keep this tab open and reconnect.';
+  }
+}
+async function createOnlineRoom(name) {
+  const client = await realtimeClient();
+  const code = roomCode();
+  const room = Match.create(code, Math.floor(Math.random() * 4));
+  Match.join(room, name);
+  const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
+  const host = { remote: true, host: true, code, id: 1, room, channel, client, tokens: new Map(), clients: new Map(), seen: '' };
+  channel.on('broadcast', { event: 'join_request' }, async ({ payload }) => {
+    if (A$ !== host || !payload || !payload.clientId) return;
+    let seat = host.clients.get(payload.clientId);
+    if (!seat) {
+      const player = Match.join(room, payload.name);
+      if (!player) return;
+      seat = { id: player.id, token: crypto.randomUUID() };
+      host.clients.set(payload.clientId, seat);
+      host.tokens.set(seat.token, seat.id);
+    }
+    try { await broadcast(channel, 'seat', { clientId: payload.clientId, ...seat }); await publishHostState(host); } catch (_) {}
+  });
+  channel.on('broadcast', { event: 'action' }, async ({ payload }) => {
+    if (A$ !== host || !payload) return;
+    const id = host.tokens.get(payload.token);
+    if (!id) return;
+    applyHostAction(host, id, payload.action, payload.extra || {});
+    await publishHostState(host);
+  });
+  await subscribe(channel);
+  leaveArena();
+  A$ = host;
+  sessionStorage.emacArena = JSON.stringify({ code });
+  onState(Match.view(room, Date.now()));
+  host.timer = setInterval(() => {
+    if (A$ !== host) return;
+    Match.tick(room, Date.now());
+    publishHostState(host);
+  }, 350);
+}
+async function joinOnlineRoom(name, code) {
+  if (!/^[A-Z2-9]{8}$/.test(code)) throw new Error('Enter the 8-character room code.');
+  const client = await realtimeClient();
+  const channel = client.channel('emac-arena-' + code, { config: { private: false, broadcast: { self: false } } });
+  const clientId = crypto.randomUUID();
+  let seatResolve, seatReject, latestState = null;
+  const seatPromise = new Promise((resolve, reject) => { seatResolve = resolve; seatReject = reject; });
+  channel.on('broadcast', { event: 'seat' }, ({ payload }) => {
+    if (payload && payload.clientId === clientId) seatResolve(payload);
+  });
+  channel.on('broadcast', { event: 'state' }, ({ payload }) => {
+    if (payload && payload.state) {
+      latestState = payload.state;
+      if (A$ && A$.code === code && !A$.host) onState(payload.state);
+    }
+  });
+  try {
+    await subscribe(channel);
+    await broadcast(channel, 'join_request', { clientId, name });
+    const seat = await Promise.race([
+      seatPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Room not found or host is offline. Ask the host to reopen the room.')), 10000))
+    ]);
+    leaveArena();
+    A$ = { remote: true, host: false, code, id: seat.id, token: seat.token, channel, client, seen: '' };
+    sessionStorage.emacArena = JSON.stringify({ code });
+    if (latestState) onState(latestState);
+  } catch (error) {
+    client.removeChannel(channel).catch(() => {});
+    throw error;
+  }
+}
+async function online(kind) {
+  const name = playerName(), code = (($('#code') || {}).value || '').trim().toUpperCase();
+  const err = $('#err');
+  if (err) err.textContent = 'Connecting…';
+  try {
+    if (kind === 'join') await joinOnlineRoom(name, code);
+    else await createOnlineRoom(name);
+  } catch (error) {
+    if (err) err.textContent = error.message || 'Online room unavailable. Play a robot for now.';
+  }
+}
+function reconnectArena() {
+  let seat;
+  try { seat = JSON.parse(sessionStorage.emacArena || 'null'); } catch (e) {}
+  if (!seat || !seat.code) { show('play'); return; }
+  if ($('#code')) $('#code').value = seat.code;
+  online('join');
+}
 const playerName = () => { const n = ($('#name') && $('#name').value) || S.name || 'Player'; S.name = n.slice(0, 14); save(); return S.name; };
 
 V.play = () => {
-  const code = (new URLSearchParams(location.search).get('room') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 5).toUpperCase();
+  const code = (new URLSearchParams(location.search).get('room') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase();
   let reconnect = '';
   try {
     const seat = JSON.parse(sessionStorage.emacArena || 'null');
-    if (seat && seat.code && seat.token) reconnect = `<button class="wide ghost" onclick="reconnectArena()">🔄 Rejoin room ${seat.code}</button>`;
+    if (seat && seat.code) reconnect = `<button class="wide ghost" onclick="reconnectArena()">🔄 Rejoin room ${seat.code}</button>`;
   } catch (e) {}
   return `<div class="card hero"><div style="font-size:64px">⚔️</div><h1>Design Arena</h1><p>Same mission. Same clock. Best design survives.</p></div>
   <div class="card"><label for="name" class="sr-only">Game nickname</label><input id="name" class="field" maxlength="14" placeholder="Game nickname" aria-label="Game nickname">
   ${reconnect}
   <button class="g wide" onclick="localMatch()">🤖 Play a robot now</button>
-  <button class="wide" onclick="online('quick')">🌍 Quick match</button>
-  <button class="wide" onclick="online('create')">👥 Create a room for friends</button>
-  <div class="row"><input id="code" class="field" style="flex:1;width:auto;margin:0" maxlength="5" placeholder="Room code" aria-label="Room code" value="${code}"><button onclick="online('join')">Join</button></div>
+  <button class="wide" onclick="online('create')">👥 Create an online room</button>
+  <div class="row"><input id="code" class="field" style="flex:1;width:auto;margin:0" maxlength="8" placeholder="8-character room code" aria-label="Room code" value="${code}"><button onclick="online('join')">Join</button></div>
+  <p class="m">The room creator hosts the match. Keep the host tab open while friends play.</p>
   <div id="err" class="m" style="margin-top:8px">Use a nickname, not your full name.</div></div>`;
 };
 
@@ -66,14 +194,18 @@ function localMatch() {
   const name = playerName(); leaveArena();
   const room = Match.create('LOCAL', Math.floor(Math.random() * 4));
   Match.join(room, name); Match.join(room, 'Robo-Oga', true); Match.start(room, Date.now());
-  A$ = { remote: false, id: 1, room, seen: '' };
+  A$ = { remote: false, host: false, id: 1, room, seen: '' };
   A$.timer = setInterval(() => { Match.tick(room, Date.now()); onState(JSON.parse(JSON.stringify(Match.view(room, Date.now())))); }, 250);
   onState(Match.view(room, Date.now()));
 }
 function act(action, extra = {}) {
   if (!A$) return;
-  if (A$.remote) post(`${A$.code}/${action}`, { token: A$.token, ...extra }).catch(() => {});
-  else if (action === 'design') Match.submit(A$.room, 1, extra.doc, Date.now());
+  if (A$.host) {
+    applyHostAction(A$, A$.id, action, extra);
+    publishHostState(A$);
+  } else if (A$.remote) {
+    broadcast(A$.channel, 'action', { token: A$.token, action, extra }).catch(() => {});
+  } else if (action === 'design') Match.submit(A$.room, 1, extra.doc, Date.now());
   else if (action === 'emote') A$.room.players[0].emote = extra.emote;
 }
 
@@ -106,7 +238,7 @@ function lobby(s) {
     <button onclick="invite('${link}')">📲 Invite friends</button><div id="invited" class="m"></div></div><div id="who"></div>
     <div class="row">${A$.id === 1 ? '<button class="ghost" onclick="act(\'robot\')">➕ Robot</button>' : ''}<button class="g" id="start" style="flex:1" onclick="act('start')">🚀 Start match</button></div>`;
   $('#who').innerHTML = fighters(s);
-  $('#start').disabled = s.players.length < 2;
+  $('#start').disabled = !A$.host || s.players.length < 2;
 }
 async function invite(link) {
   const text = `Come battle me at design! Room ${A$.code}: ${link}`;
