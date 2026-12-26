@@ -15,7 +15,7 @@ const REFERRALS_FILE = path.join(DATA_DIR, 'referrals.json');
 const sessions = new Map();
 const EMOTES = ['😂', '🔥', '😱', '👏', '😤'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const PUBLIC = /^\/(index\.html|sw\.js|icon\.svg|manifest\.webmanifest|css\/[\w-]+\.css|js\/[\w-]+\.js)$/;
+const PUBLIC = /^\/(index\.html|gamified\.html|sw\.js|icon\.svg|manifest\.webmanifest|css\/[\w-]+\.css|js\/[\w-]+\.js|assets\/[\w.-]+\.(js|css))$/;
 let readiness = { startedAt: Date.now(), ready: true, dataDirectoryWritable: false };
 const ABUSIVE_NAMES = ['admin', 'moderator', 'null', 'undefined', 'fuck', 'shit', 'bitch', 'cunt', 'nigga'];
 const limits = new Map();

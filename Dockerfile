@@ -7,12 +7,16 @@ ENV EMAC_DATA_DIR=/app/.data
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci
 
 COPY server.js ./
 COPY index.html manifest.webmanifest sw.js icon.svg ./
 COPY css ./css
 COPY js ./js
+COPY src ./src
+COPY gamified.html vite.gamified.config.mts ./
+RUN npm run build:gamified
+RUN npm prune --omit=dev
 
 RUN mkdir -p /app/.data && chown -R node:node /app
 USER node

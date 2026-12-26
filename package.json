@@ -5,12 +5,27 @@
     "start": "node server.js",
     "test": "node --test",
     "check": "npm test",
-    "vercel:build": "npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js && node --check js/arena.js",
+    "build:gamified": "vite build --config vite.gamified.config.mts",
+    "dev:gamified": "vite --config vite.gamified.config.mts",
+    "vercel:build": "npm run build:gamified && npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js && node --check js/arena.js",
     "deploy:vercel": "npx --yes vercel --prod",
     "deploy:supabase": "npx --yes supabase db push",
     "lovable:mcp": "node .lovable-plugin/server.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

@@ -1,0 +1,33 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('gamified route uses React, TypeScript and Tailwind', () => {
+  assert.match(read('src/gamified/App.tsx'), /StreakBadge/);
+  assert.match(read('src/gamified/App.tsx'), /XpProgressBar/);
+  assert.match(read('src/gamified/App.tsx'), /QuestCard/);
+  assert.match(read('src/gamified/App.tsx'), /LessonStage/);
+  assert.match(read('src/gamified/App.tsx'), /AiHintDrawer/);
+  assert.match(read('src/gamified/styles.css'), /@import "tailwindcss"/);
+  assert.match(read('package.json'), /@tailwindcss\/vite/);
+});
+
+test('gamified UI includes 2027 dark tokens and reduced motion', () => {
+  const css = read('src/gamified/styles.css');
+  assert.match(css, /#0B0F19/i);
+  assert.match(css, /#131A2A/i);
+  assert.match(css, /--amber: #F59E0B/i);
+  assert.match(css, /--emerald: #10B981/i);
+  assert.match(css, /--violet: #8B5CF6/i);
+  assert.match(css, /--cyan: #06B6D4/i);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test('gamified route is linked into the primary app', () => {
+  assert.match(read('js/world.js'), /gamified\.html/);
+  assert.match(read('server.js'), /gamified\\\.html/);
+});

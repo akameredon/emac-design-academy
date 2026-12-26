@@ -71,10 +71,15 @@ V.me = () => {
 };
 
 $('#nav').innerHTML = '';
-[['home', '🏠', 'Home'], ['play', '⚔️', 'Play'], ['story', '🎭', 'Story'], ['learn', '🎬', 'Learn'], ['studio', '🎨', 'Studio'], ['referrals', '🤝', 'Invite'], ['animations', '✨', 'Motion'], ['editor', '✍️', 'Missions'], ['me', '🏆', 'Me']].forEach(([t, i, n]) => {
+[['home', '🏠', 'Home'], ['play', '⚔️', 'Play'], ['story', '🎭', 'Story'], ['learn', '🎬', 'Learn'], ['studio', '🎨', 'Studio'], ['referrals', '🤝', 'Invite'], ['animations', '✨', 'Motion'], ['gamified', '🎮', '2027 UI'], ['editor', '✍️', 'Missions'], ['me', '🏆', 'Me']].forEach(([t, i, n]) => {
   const b = document.createElement('button'); b.dataset.t = t; b.innerHTML = i + '<small>' + n + '</small>';
   b.setAttribute('aria-label', n);
-  b.onclick = () => { leaveArena(); t === 'studio' ? openStudio(blank()) : show(t); }; $('#nav').append(b);
+  b.onclick = () => {
+    leaveArena();
+    if (t === 'studio') openStudio(blank());
+    else if (t === 'gamified') location.href = 'gamified.html';
+    else show(t);
+  }; $('#nav').append(b);
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 const referralParam = new URLSearchParams(location.search).get('ref');
