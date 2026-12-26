@@ -71,13 +71,12 @@ V.me = () => {
 };
 
 $('#nav').innerHTML = '';
-[['home', '🏠', 'Home'], ['play', '⚔️', 'Play'], ['story', '🎭', 'Story'], ['learn', '🎬', 'Learn'], ['studio', '🎨', 'Studio'], ['referrals', '🤝', 'Invite'], ['animations', '✨', 'Motion'], ['gamified', '🎮', '2027 UI'], ['editor', '✍️', 'Missions'], ['me', '🏆', 'Me']].forEach(([t, i, n]) => {
+[['home', '⌂', 'Home'], ['learn', '✦', 'Learn'], ['studio', '🎨', 'Studio'], ['play', '⚔️', 'Arena'], ['editor', '✍️', 'Missions'], ['referrals', '↗', 'Invite'], ['me', '◉', 'Profile']].forEach(([t, i, n]) => {
   const b = document.createElement('button'); b.dataset.t = t; b.innerHTML = i + '<small>' + n + '</small>';
   b.setAttribute('aria-label', n);
   b.onclick = () => {
     leaveArena();
     if (t === 'studio') openStudio(blank());
-    else if (t === 'gamified') location.href = 'gamified.html';
     else show(t);
   }; $('#nav').append(b);
 });
