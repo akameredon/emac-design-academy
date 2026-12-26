@@ -5,7 +5,7 @@
     "start": "node server.js",
     "test": "node --test",
     "check": "npm test",
-    "build:gamified": "vite build --config vite.gamified.config.mts",
+    "build:gamified": "node -e \"require('node:fs').copyFileSync('gamified.source.html','gamified.html')\" && vite build --config vite.gamified.config.mts",
     "dev:gamified": "vite --config vite.gamified.config.mts",
     "vercel:build": "npm run build:gamified && npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js && node --check js/arena.js",
     "deploy:vercel": "npx --yes vercel --prod",

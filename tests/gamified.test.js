@@ -18,8 +18,8 @@ test('gamified route uses React, TypeScript and Tailwind', () => {
 
 test('gamified UI includes 2027 dark tokens and reduced motion', () => {
   const css = read('src/gamified/styles.css');
-  assert.match(css, /#0B0F19/i);
-  assert.match(css, /#131A2A/i);
+  assert.match(css, /#080B12/i);
+  assert.match(css, /#161C2C/i);
   assert.match(css, /--amber: #F59E0B/i);
   assert.match(css, /--emerald: #10B981/i);
   assert.match(css, /--violet: #8B5CF6/i);
@@ -30,4 +30,16 @@ test('gamified UI includes 2027 dark tokens and reduced motion', () => {
 test('gamified route is linked into the primary app', () => {
   assert.match(read('js/world.js'), /gamified\.html/);
   assert.match(read('server.js'), /gamified\\\.html/);
+});
+
+test('Astra interface includes adaptive agent states and native transitions', () => {
+  const app = read('src/gamified/App.tsx');
+  const css = read('src/gamified/styles.css');
+  assert.match(app, /Astra Copilot/);
+  assert.match(app, /WebKit|SpeechRecognition|SpeechRecognition/);
+  assert.match(app, /startViewTransition/);
+  assert.match(app, /dynamic-island/);
+  assert.match(css, /backdrop-filter/);
+  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /prefers-reduced-motion/);
 });
