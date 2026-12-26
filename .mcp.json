@@ -1,0 +1,20 @@
+{
+	"mcpServers": {
+		"lovable-front-end": {
+			"type": "stdio",
+			"command": "node",
+			"args": [
+				".lovable-plugin/server.js"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"blender": {
+			"command": "uvx",
+			"args": [
+				"mcp-for-blender"
+			]
+		}
+	}
+}

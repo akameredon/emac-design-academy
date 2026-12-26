@@ -5,7 +5,7 @@
     "start": "node server.js",
     "test": "node --test",
     "check": "npm test",
-    "build:gamified": "node -e \"require('node:fs').copyFileSync('gamified.source.html','gamified.html')\" && vite build --config vite.gamified.config.mts",
+    "build:gamified": "node -e \"const fs=require('node:fs');const path=require('node:path');fs.copyFileSync('gamified.source.html','gamified.html');const dir=path.resolve('assets');if(fs.existsSync(dir)){for(const name of fs.readdirSync(dir)){if(/^gamified-|^DesignScene-/.test(name))fs.unlinkSync(path.join(dir,name));}}\" && vite build --config vite.gamified.config.mts",
     "dev:gamified": "vite --config vite.gamified.config.mts",
     "vercel:build": "npm run build:gamified && npm test && node --check api/runtime-config.js && node --check lib/supabase.js && node --check 'api/account/[action].js' && node --check 'api/missions/[action].js' && node --check 'api/referrals/[action].js' && node --check js/app.js && node --check js/arena.js",
     "deploy:vercel": "npx --yes vercel --prod",
@@ -16,13 +16,19 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@openuidev/react-lang": "^1.4.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",

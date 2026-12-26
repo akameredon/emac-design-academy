@@ -1,5 +1,72 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { CSSProperties } from 'react';
+import { OpenUiTutorPreview } from './OpenUiTutor';
+
+const DesignScene = lazy(() => import('./DesignScene'));
+
+function WireframeFallback() {
+  return (
+    <div className="wireframe-fallback" role="img" aria-label="Two-dimensional dashboard wireframe preview">
+      <div className="wireframe-nav"><i /><i /><i /></div>
+      <div className="wireframe-layout"><div /><aside><b /><b /><b /></aside></div>
+      <small>2D wireframe preview</small>
+    </div>
+  );
+}
+
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="scene-error" role="status">
+          <strong>3D preview unavailable</strong>
+          <WireframeFallback />
+          <span>The lesson remains available in this 2D view.</span>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function DesignExercise() {
+  const [rotation, setRotation] = useState<[number, number]>([-0.12, -0.3]);
+  const adjustRotation = (horizontal: number, vertical: number) => {
+    setRotation(([x, y]) => [
+      Math.max(-0.65, Math.min(0.65, x + vertical * 0.008)),
+      y + horizontal * 0.01
+    ]);
+  };
+
+  return (
+    <div className="design-exercise">
+      <div className="design-exercise-heading">
+        <strong>Explore the layout in depth</strong>
+        <span>Drag the preview or use the controls.</span>
+      </div>
+      <SceneErrorBoundary>
+        <Suspense fallback={<WireframeFallback />}>
+          <DesignScene rotation={rotation} onRotate={adjustRotation} />
+        </Suspense>
+      </SceneErrorBoundary>
+      <div className="design-scene-controls" aria-label="3D preview controls">
+        <button type="button" onClick={() => adjustRotation(-28, 0)} aria-label="Rotate design left">←</button>
+        <button type="button" onClick={() => adjustRotation(28, 0)} aria-label="Rotate design right">→</button>
+        <button type="button" onClick={() => setRotation([-0.12, -0.3])}>Reset view</button>
+      </div>
+      <p className="design-scene-description">
+        Structure comes first: a clear header, focused content and one primary action.
+      </p>
+    </div>
+  );
+}
 
 type Answer = { id: 'a' | 'b' | 'c' | 'd'; label: string };
 type RecognitionLike = {
@@ -144,15 +211,16 @@ export function AiHintDrawer({ onAction }: { onAction: (action: string) => void 
     <section className={`liquid-panel copilot-panel ${open ? 'copilot-open' : ''}`} aria-label="AI Copilot">
       <button className="copilot-toggle" type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}>
         <span className="copilot-orb" aria-hidden="true"><i /><i /><i /></span>
-        <span className="copilot-copy"><strong>Astra Copilot</strong><small>{open ? 'Context active' : 'Ask or use a hint'}</small></span>
+        <span className="copilot-copy"><strong>Astra Copilot</strong><small>{open ? 'Local lesson examples' : 'Hints and OpenUI preview'}</small></span>
         <span className="copilot-chevron" aria-hidden="true">{open ? '⌃' : '⌄'}</span>
       </button>
       {open && (
         <div className="copilot-body">
           <div className="hint-nudge" role="status">
-            <span>Hint {stage + 1} of {hints.length}</span>
+            <span>Scaffolded hint · offline example</span>
             <p>{hints[stage]}</p>
           </div>
+          <OpenUiTutorPreview responseIndex={stage} />
           <div className="copilot-actions">
             <button type="button" onClick={() => onAction('Simplify')}>Simplify</button>
             <button type="button" onClick={() => onAction('Quiz me')}>Quiz me</button>
@@ -228,11 +296,7 @@ export function LessonStage({ onHint }: { onHint: (action: string) => void }) {
             <div className="workspace-label"><span>{chapter.visual === 'wireframe' ? 'Wireframe' : 'Learning card'}</span><span>Chapter {chapter.chapter}</span></div>
             <div className={`flyer-canvas concept-${chapter.visual}`} aria-label={`${chapter.kicker} concept exercise`}>
               {chapter.visual === 'wireframe' ? (
-                <div className="wireframe-board">
-                  <div className="wireframe-nav"><i /><i /><i /></div>
-                  <div className="wireframe-layout"><div /><aside><b /><b /><b /></aside></div>
-                  <small>Figma · navigation · hierarchy</small>
-                </div>
+                <DesignExercise />
               ) : chapter.visual === 'testing' ? (
                 <div className="testing-board"><div className="test-phone"><i /><b /><b /><span /></div><div className="test-flow"><span>Observe</span><span>Measure</span><span>Revise</span></div></div>
               ) : (
