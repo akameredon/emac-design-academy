@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { VisualLessonPlayer } from './VisualLessonPlayer';
 
 const DesignScene = lazy(() => import('./DesignScene'));
@@ -59,8 +59,66 @@ function VisualPractice() {
   );
 }
 
+
+type AccountRecord = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  progress?: Record<string, unknown>;
+};
+type AccountResult = AccountRecord & {
+  session?: { access_token: string; refresh_token?: string };
+  verificationRequired?: boolean;
+  message?: string;
+};
+type AuthSession = { access_token: string; refresh_token?: string };
+
+function readAuthSession(): AuthSession | null {
+  try { return JSON.parse(localStorage.getItem('emac_supabase_session') || 'null') as AuthSession | null; }
+  catch { return null; }
+}
+
+async function accountRequest(action: string, body: Record<string, unknown> = {}): Promise<AccountResult> {
+  const send = (name: string, payload: Record<string, unknown>, session: AuthSession | null) => fetch(`/api/account/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+    body: JSON.stringify(payload)
+  });
+  let session = readAuthSession();
+  let response = await send(action, body, session);
+  if (response.status === 401 && session?.refresh_token && !['login', 'register', 'refresh'].includes(action)) {
+    try {
+      const refreshed = await send('refresh', { refresh_token: session.refresh_token }, null);
+      if (refreshed.ok) {
+        const refreshData = await refreshed.json() as { session?: AuthSession };
+        session = refreshData.session || null;
+        if (session?.access_token) localStorage.setItem('emac_supabase_session', JSON.stringify(session));
+        response = await send(action, body, session);
+      } else {
+        localStorage.removeItem('emac_supabase_session');
+      }
+    } catch {
+      localStorage.removeItem('emac_supabase_session');
+    }
+  }
+  const data = await response.json() as AccountResult & { error?: string };
+  if (!response.ok) throw new Error(data.error || 'Account request failed.');
+  if (data.session?.access_token) localStorage.setItem('emac_supabase_session', JSON.stringify(data.session));
+  return data;
+}
+
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
+  const [account, setAccount] = useState<AccountRecord | null>(null);
+  const [accountReady, setAccountReady] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountMode, setAccountMode] = useState<'login' | 'register'>('login');
+  const [accountName, setAccountName] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [accountMessage, setAccountMessage] = useState('');
+  const [accountBusy, setAccountBusy] = useState(false);
   const [rotation, setRotation] = useState<[number, number]>([-0.08, -0.22]);
   const [completed, setCompleted] = useState<string[]>(() => {
     try {
@@ -75,6 +133,83 @@ export default function App() {
     localStorage.setItem('emac-ai-design-modules', JSON.stringify(completed));
   }, [completed]);
 
+  useEffect(() => {
+    let active = true;
+    accountRequest('me').then(result => {
+      if (!active) return;
+      setAccount(result);
+      const remote = Array.isArray(result.progress?.visualModules)
+        ? result.progress.visualModules.filter((item): item is string => typeof item === 'string')
+        : [];
+      if (remote.length) setCompleted(current => [...new Set([...current, ...remote])]);
+    }).catch(() => {
+      if (active) setAccount(null);
+    }).finally(() => {
+      if (active) setAccountReady(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!account || !accountReady) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      accountRequest('save', {
+        name: account.name,
+        progress: { ...(account.progress || {}), visualModules: completed }
+      }).then(result => {
+        if (active) setAccount(result);
+      }).catch(error => {
+        if (active) setAccountMessage(error instanceof Error ? error.message : 'Progress sync is unavailable.');
+      });
+    }, 450);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [completed, account?.id, accountReady]);
+
+  const submitAccount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAccountBusy(true);
+    setAccountMessage('');
+    try {
+      const result = await accountRequest(accountMode, {
+        email: accountEmail.trim(),
+        password: accountPassword,
+        name: accountName,
+        progress: { visualModules: completed }
+      });
+      if (result.verificationRequired) {
+        setAccountMessage('Account created. Verify your email, then sign in.');
+        setAccountMode('login');
+        return;
+      }
+      setAccount(result);
+      setAccountReady(true);
+      const remote = Array.isArray(result.progress?.visualModules)
+        ? result.progress.visualModules.filter((item): item is string => typeof item === 'string')
+        : [];
+      setCompleted(current => [...new Set([...current, ...remote])]);
+      setAccountPassword('');
+      setAccountMessage('Signed in · progress sync active');
+    } catch (error) {
+      setAccountMessage(error instanceof Error ? error.message : 'Account request failed.');
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const logoutAccount = async () => {
+    setAccountBusy(true);
+    try { await accountRequest('logout'); } catch { /* Local session is still cleared below. */ }
+    localStorage.removeItem('emac_supabase_session');
+    setAccount(null);
+    setAccountMessage('Signed out');
+    setAccountBusy(false);
+  };
+
+
   const markComplete = () => setCompleted(value => value.includes(current.title) ? value : [...value, current.title]);
 
   return (
@@ -88,6 +223,7 @@ export default function App() {
         <div className="island-status"><i /> VISUAL LEARNING</div>
         <div className="academy-progress" aria-label={`${completion}% course progress`}>
           <strong>{completion}<small>%</small></strong><span><i style={{width:`${completion}%`}} /></span>
+          <button type="button" className="account-trigger" onClick={()=>{setAccountOpen(true);setAccountMessage('');}} aria-label={account?`Open account for ${account.name}`:'Sign in or create learner account'}><i>{account?.name?.slice(0,1).toUpperCase() || '↗'}</i><small>{account?'ACCOUNT':'SIGN IN'}</small></button>
         </div>
       </header>
 
@@ -131,6 +267,38 @@ export default function App() {
       </div>
 
       <footer className="footer visual-footer"><span>eMac / AI DESIGN</span><span>VISUAL FIRST · PRACTICE LED</span><span>© 2027</span></footer>
+
+      {accountOpen && (
+        <div className="account-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setAccountOpen(false);}}>
+          <section className="account-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
+            <button type="button" className="account-close" onClick={()=>setAccountOpen(false)} aria-label="Close account panel">×</button>
+            <div className="account-emblem">{account?.name?.slice(0,1).toUpperCase() || 'e✦'}</div>
+            <span className="section-overline">LEARNER PROFILE</span>
+            <h2 id="account-title">{account ? account.name : 'Your creative progress'}</h2>
+            {account ? (
+              <div className="account-signed-in">
+                <p>{account.email}</p>
+                <div className="account-sync-state"><i /> {completed.length} / 06 VISUAL STUDIES · SYNC ACTIVE</div>
+                <button type="button" className="account-submit" onClick={logoutAccount} disabled={accountBusy}>{accountBusy?'PLEASE WAIT':'SIGN OUT'}</button>
+              </div>
+            ) : (
+              <>
+                <div className="account-mode">
+                  <button type="button" className={accountMode==='login'?'selected':''} onClick={()=>{setAccountMode('login');setAccountMessage('');}}>SIGN IN</button>
+                  <button type="button" className={accountMode==='register'?'selected':''} onClick={()=>{setAccountMode('register');setAccountMessage('');}}>CREATE ACCOUNT</button>
+                </div>
+                <form className="account-form" onSubmit={submitAccount}>
+                  {accountMode==='register' && <label>NAME<input value={accountName} onChange={event=>setAccountName(event.target.value)} autoComplete="name" maxLength={14} required /></label>}
+                  <label>EMAIL<input type="email" value={accountEmail} onChange={event=>setAccountEmail(event.target.value)} autoComplete="email" required /></label>
+                  <label>PASSWORD<input type="password" value={accountPassword} onChange={event=>setAccountPassword(event.target.value)} autoComplete={accountMode==='login'?'current-password':'new-password'} minLength={8} required /></label>
+                  <button className="account-submit" type="submit" disabled={accountBusy}>{accountBusy?'PLEASE WAIT':accountMode==='login'?'SIGN IN ↗':'CREATE ACCOUNT ↗'}</button>
+                </form>
+              </>
+            )}
+            <p className="account-message" role="status" aria-live="polite">{accountMessage || 'Your existing learner account and progress stay connected.'}</p>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
