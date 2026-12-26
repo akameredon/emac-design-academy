@@ -142,13 +142,15 @@ test('server: account registration, progress save and logout', async t => {
     });
     return { response, data: await response.json(), cookie: response.headers.get('set-cookie') };
   };
-  const registered = await post('register', { email, password: 'safe-password', name: 'Ada', progress: { pass: [1, 2, 2] } });
+  const registered = await post('register', { email, password: 'safe-password', name: 'Ada', progress: { pass: [1, 2, 2], visualModules: ['Write a powerful AI prompt'] } });
   assert.strictEqual(registered.response.status, 201);
   assert.deepStrictEqual(registered.data.progress.pass, [1, 2]);
+  assert.deepStrictEqual(registered.data.progress.visualModules, ['Write a powerful AI prompt']);
   const cookie = registered.cookie.split(';')[0];
-  const saved = await post('save', { name: 'Ada', progress: { pass: [1, 2, 3], wins: [0, 1] } }, cookie);
+  const saved = await post('save', { name: 'Ada', progress: { pass: [1, 2, 3], wins: [0, 1], visualModules: ['Write a powerful AI prompt', 'Choose a visual direction'] } }, cookie);
   assert.strictEqual(saved.response.status, 200);
   assert.deepStrictEqual(saved.data.progress.pass, [1, 2, 3]);
+  assert.deepStrictEqual(saved.data.progress.visualModules, ['Write a powerful AI prompt', 'Choose a visual direction']);
   const me = await post('me', {}, cookie);
   assert.strictEqual(me.response.status, 200);
   assert.strictEqual(me.data.email, email);
