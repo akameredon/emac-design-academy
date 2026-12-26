@@ -150,7 +150,7 @@ function reconnectArena() {
   if ($('#code')) $('#code').value = seat.code;
   online('join');
 }
-const playerName = () => { const n = ($('#name') && $('#name').value) || S.name || 'Player'; S.name = n.slice(0, 14); save(); return S.name; };
+
 
 V.play = () => {
   const code = (new URLSearchParams(location.search).get('room') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase();
