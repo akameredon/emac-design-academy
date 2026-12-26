@@ -72,6 +72,7 @@ function QualityChecklist() {
 
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
+  const [rotation, setRotation] = useState<[number, number]>([-0.08, -0.22]);
   const [completed, setCompleted] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('emac-ai-design-modules') || '[]'); } catch { return []; }
   });
@@ -140,7 +141,8 @@ export default function App() {
             <div className="hero-visual">
               <div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" />
               <div className="visual-label label-top">CREATIVE DIRECTION <b>01—06</b></div>
-              <div className="scene-wrap"><Suspense fallback={<DesignArtwork variant={0} />}><DesignScene rotation={[-0.08, -0.22]} onRotate={() => {}} /></Suspense></div>
+              <div className="scene-wrap"><Suspense fallback={<DesignArtwork variant={0} />}><DesignScene rotation={rotation} onRotate={(horizontal, vertical) => setRotation(([x, y]) => [Math.max(-0.65, Math.min(0.65, x + vertical * 0.008)), y + horizontal * 0.01])} /></Suspense></div>
+              <div className="scene-controls" aria-label="3D artwork controls"><button type="button" aria-label="Rotate design left" onClick={() => setRotation(([x, y]) => [x, y - 0.28])}>←</button><button type="button" aria-label="Rotate design right" onClick={() => setRotation(([x, y]) => [x, y + 0.28])}>→</button><button type="button" aria-label="Reset artwork view" onClick={() => setRotation([-0.08, -0.22])}>Reset</button></div>
               <div className="visual-caption"><span>3D COMPOSITION STUDY</span><b>DRAG TO EXPLORE</b></div>
             </div>
           </section>

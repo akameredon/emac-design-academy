@@ -18,8 +18,9 @@ test('legacy animation library retains GPU hover patterns and reduced motion', (
 test('main learning UI uses motion and glass treatment as interface styling, not a separate course', () => {
   const app = read('src/gamified/App.tsx');
   const css = read('src/gamified/styles.css');
+  const world = read('js/world.js');
   assert.match(app, /glass-panel/);
   assert.match(css, /backdrop-filter/);
   assert.match(css, /transition:/);
-  assert.doesNotMatch(app, /show\('animations'\)|Motion Showcase/);
+  assert.doesNotMatch(world, /\['animations',|\['gamified',|\['story',|\['referrals',/);
 });
