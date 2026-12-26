@@ -242,14 +242,36 @@ function acceptPrivacy(guardianApproved) {
   show('home');
 }
 
+function readAuthSession() {
+  try { return JSON.parse(localStorage.getItem('emac_supabase_session') || 'null'); } catch (_) { return null; }
+}
+function writeAuthSession(session) {
+  if (session && session.access_token) localStorage.setItem('emac_supabase_session', JSON.stringify(session));
+}
 async function accountRequest(action, body = {}) {
-  const response = await fetch(`api/account/${action}`, {
-    method: 'POST', credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+  const send = async (name, payload, session) => fetch(`/api/account/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(session && session.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+    body: JSON.stringify(payload)
   });
+  let session = readAuthSession();
+  let response = await send(action, body, session);
+  if (response.status === 401 && session && session.refresh_token && !['login', 'register', 'refresh'].includes(action)) {
+    try {
+      const refreshed = await send('refresh', { refresh_token: session.refresh_token }, null);
+      if (refreshed.ok) {
+        const data = await refreshed.json();
+        session = data.session;
+        writeAuthSession(session);
+        response = await send(action, body, session);
+      } else {
+        localStorage.removeItem('emac_supabase_session');
+      }
+    } catch (_) { localStorage.removeItem('emac_supabase_session'); }
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Account request failed.');
+  if (data.session && data.session.access_token) writeAuthSession(data.session);
   return data;
 }
 async function loadAccount() {
@@ -257,27 +279,30 @@ async function loadAccount() {
     Account = await accountRequest('me');
     Object.assign(S, Account.progress || {});
     save();
-  } catch (e) {
-    Account = null;
-  }
+  } catch (e) { Account = null; }
 }
 async function registerAccount() {
   const email = $('#accountEmail').value, password = $('#accountPassword').value, name = $('#accountName').value;
   try {
-    Account = await accountRequest('register', { email, password, name, progress: S });
+    const result = await accountRequest('register', { email, password, name, progress: S });
+    if (result.verificationRequired) {
+      $('#accountMessage').textContent = 'Account created. Check your email to verify it, then sign in here.';
+      return;
+    }
+    Account = result;
     Object.assign(S, Account.progress || {});
     save();
-    $('#accountMessage').textContent = 'Account created.';
+    $('#accountMessage').textContent = 'Account created and progress sync is active.';
     show('me');
   } catch (e) { $('#accountMessage').textContent = e.message; }
 }
 async function loginAccount() {
   const email = $('#accountEmail').value, password = $('#accountPassword').value;
   try {
-    Account = await accountRequest('login', { email, password });
+    Account = await accountRequest('login', { email, password, progress: S });
     Object.assign(S, Account.progress || {});
     save();
-    $('#accountMessage').textContent = 'Signed in.';
+    $('#accountMessage').textContent = 'Signed in. Your progress is syncing.';
     show('me');
   } catch (e) { $('#accountMessage').textContent = e.message; }
 }
@@ -285,21 +310,26 @@ async function saveAccount() {
   if (!Account) return;
   try {
     Account = await accountRequest('save', { name: S.name || Account.name, progress: S });
-    $('#accountMessage').textContent = 'Progress saved.';
-  } catch (e) { $('#accountMessage').textContent = e.message; }
+    const message = $('#accountMessage');
+    if (message) message.textContent = 'Progress saved to your account.';
+  } catch (e) {
+    const message = $('#accountMessage');
+    if (message) message.textContent = e.message;
+  }
 }
 async function logoutAccount() {
   try { await accountRequest('logout'); } catch (e) {}
+  localStorage.removeItem('emac_supabase_session');
   Account = null;
   show('me');
 }
 
 async function missionRequest(action, body = {}) {
-  const response = await fetch(`api/missions/${action}`, {
-    method: action === 'list' ? 'GET' : 'POST',
-    credentials: 'same-origin',
-    headers: action === 'list' ? {} : { 'Content-Type': 'application/json' },
-    body: action === 'list' ? undefined : JSON.stringify(body)
+  const session = readAuthSession();
+  const response = await fetch(`/api/missions/${action}`, {
+    method: action === 'list' || action === 'mine' ? 'GET' : 'POST',
+    headers: { ...(action === 'list' || action === 'mine' ? {} : { 'Content-Type': 'application/json' }), ...(session && session.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+    body: action === 'list' || action === 'mine' ? undefined : JSON.stringify(body)
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Mission request failed.');
