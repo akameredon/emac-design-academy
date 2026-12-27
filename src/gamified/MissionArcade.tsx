@@ -107,7 +107,7 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
             </div>
           </div>
           <button className="mission-submit" type="button" onClick={submit}>SUBMIT DESIGN <span>↗</span></button>
-          <p className="mission-note">This is a practice mission. It awards learning XP only; it is not a paid client job.</p>
+          <p className="mission-note">Practice XP tracks learning progress only. It is not cash, a global rank or a paid client job.</p>
         </div>
 
         <div className="mission-preview-column">
