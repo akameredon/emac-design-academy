@@ -13,7 +13,7 @@
     "lovable:mcp": "node .lovable-plugin/server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

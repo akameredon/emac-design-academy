@@ -436,6 +436,11 @@ a { color: inherit; }
 .mission-choice-row button { min-height:34px; padding:0 12px; border:1px solid var(--stroke); border-radius:9px; background:rgba(4,8,18,.4); color:#dce4f8; font-size:9px; font-weight:800; }
 .mission-submit { min-height:46px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border:0; border-radius:12px; background:linear-gradient(100deg,#a9b6ff,#74dce6); color:#10172c; font-size:10px; font-weight:950; letter-spacing:.13em; box-shadow:0 10px 25px rgba(116,220,230,.14); }
 .mission-submit span { font-size:17px; }.mission-note { margin:-5px 0 0; color:var(--muted-2); font-size:8px; line-height:1.5; }
+.mission-share-row { display:grid; gap:8px; margin-top:14px; }
+.mission-share-button { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 14px; border:1px solid rgba(242,198,109,.45); border-radius:12px; background:linear-gradient(110deg,rgba(242,198,109,.18),rgba(101,217,232,.12)); color:#fff4d8; font-size:9px; font-weight:900; letter-spacing:.1em; }
+.mission-share-button:disabled { opacity:.65; cursor:wait; }
+.mission-share-button span { font-size:16px; color:var(--gold); }
+.mission-share-message { min-height:14px; margin:0; color:var(--muted); font-size:9px; line-height:1.5; }
 .mission-preview-head { margin-bottom:12px; }
 .mission-poster { width:min(100%,430px); margin:0 auto; aspect-ratio:4/5; position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.2); border-radius:13px; padding:6%; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 22px 55px rgba(0,0,0,.35); isolation:isolate; transition:aspect-ratio .3s ease; }
 .mission-poster.ratio-1-1 { aspect-ratio:1/1; }.mission-poster.ratio-16-9 { aspect-ratio:16/9; }
