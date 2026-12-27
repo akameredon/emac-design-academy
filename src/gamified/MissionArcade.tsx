@@ -20,7 +20,7 @@ const palettes = [
 
 const scoreBrief = (headline: string, format: string, cta: string, hierarchy: string) => [
   { label: 'A readable headline', passed: headline.trim().length >= 4 && headline.trim().length <= 28, hint: 'Keep the main message short and readable.' },
-  { label: 'Correct social format', passed: format === '4:5', hint: 'The client requested a portrait 4:5 poster.' },
+  { label: 'Correct social format', passed: format === '4:5', hint: 'This exercise uses a portrait 4:5 poster.' },
   { label: 'A clear call to action', passed: cta.trim().length >= 4, hint: 'Tell the audience what to do next.' },
   { label: 'Strong visual hierarchy', passed: hierarchy === 'headline-first', hint: 'Make the main message the first thing people notice.' }
 ];
@@ -55,8 +55,8 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
   return (
     <section className="mission-arcade glass-panel" id="mission-arcade" aria-labelledby="mission-title">
       <div className="mission-topline">
-        <span className="section-overline">STORY MODE / MISSION 001</span>
-        <span className="mission-status"><i /> {progress.completed ? 'MISSION CLEARED' : 'LIVE BRIEF'}</span>
+        <span className="section-overline">DESIGN PRACTICE / BRIEF 001</span>
+        <span className="mission-status"><i /> {progress.completed ? 'EXERCISE COMPLETE' : 'PRACTICE BRIEF'}</span>
       </div>
       <div className="mission-intro">
         <div className="mission-coach" aria-hidden="true">
@@ -65,15 +65,15 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
           <div className="coach-body"><b>PIXEL</b><small>CREATIVE COACH</small></div>
         </div>
         <div className="mission-story">
-          <span className="mission-kicker">THE BRIEF THAT ALMOST ENDED A CAREER</span>
-          <h2 id="mission-title">Save the food festival.</h2>
-          <p>Pixel once designed a food festival poster with the date hidden behind a giant meat pie. The festival was empty. The pie was famous. Help Pixel redeem the studio.</p>
+          <span className="mission-kicker">FICTIONAL PRACTICE SCENARIO</span>
+          <h2 id="mission-title">Design a food festival poster.</h2>
+          <p>Create a clear poster for a made-up community food festival. This exercise is fictional and is not client work.</p>
           <div className="coach-quote">“Big headline. Clear date. Please, no giant pie this time.”</div>
         </div>
       </div>
 
       <div className="mission-brief">
-        <div><span>CLIENT</span><strong>City Food Festival</strong></div>
+        <div><span>SCENARIO</span><strong>Fictional City Food Festival</strong></div>
         <div><span>DELIVERABLE</span><strong>Social poster · 4:5</strong></div>
         <div><span>BRIEF</span><strong>Promote a weekend food festival</strong></div>
       </div>
@@ -107,15 +107,15 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
             </div>
           </div>
           <button className="mission-submit" type="button" onClick={submit}>SUBMIT DESIGN <span>↗</span></button>
-          <p className="mission-note">Practice XP tracks learning progress only. It is not cash, a global rank or a paid client job.</p>
+          <p className="mission-note">Practice XP is an in-course progress measure only; it has no cash value.</p>
         </div>
 
         <div className="mission-preview-column">
-          <div className="mission-preview-head"><span className="section-overline">LIVE ARTWORK PREVIEW</span><span>EDITABLE</span></div>
+          <div className="mission-preview-head"><span className="section-overline">YOUR DESIGN</span><span>EDITABLE</span></div>
           <div className={`mission-poster ratio-${format.replace(':', '-')}`} style={{ background: `radial-gradient(circle at 78% 22%, ${palette.glow} 0, transparent 34%), linear-gradient(145deg, ${palette.background}, #090e20)`, color: palette.ink }}>
             <div className="poster-orbit orbit-a" style={{ borderColor: palette.accent }} />
             <div className="poster-orbit orbit-b" style={{ borderColor: palette.glow }} />
-            <div className="poster-topline"><span>EMAC / CITY EDITION</span><span>NO. 001</span></div>
+            <div className="poster-topline"><span>FICTIONAL DESIGN EXERCISE</span><span>NO. 001</span></div>
             <div className={`poster-main ${hierarchy}`}>
               <div className="poster-food-art" aria-hidden="true"><span>✦</span><i /><b /></div>
               <div className="poster-copy">
@@ -130,13 +130,13 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
           <div className="mission-scorecard">
             <div className="scorecard-head"><strong>BRIEF CHECK</strong><span>{submitted ? `${score} / 4` : 'READY WHEN YOU ARE'}</span></div>
             {checks.map((check, index) => <div className={`score-check ${submitted && check.passed ? 'passed' : ''}`} key={check.label}><i>{submitted ? (check.passed ? '✓' : '○') : String(index + 1).padStart(2, '0')}</i><span>{check.label}</span><small>{submitted && !check.passed ? check.hint : (submitted ? 'PASS' : 'CHECK')}</small></div>)}
-            {submitted && <div className={`mission-result ${passed ? 'success' : 'retry'}`}>{passed ? <><b>MISSION COMPLETE · +{progress.completed ? 0 : 100} XP</b><span>Pixel is back in business. Your design passed all four brief checks.</span></> : <><b>NOT QUITE — REFINE AND RESUBMIT</b><span>{checks.filter(check => !check.passed).map(check => check.hint).join(' ')}</span></>}</div>}
+            {submitted && <div className={`mission-result ${passed ? 'success' : 'retry'}`}>{passed ? <><b>EXERCISE COMPLETE · +{progress.completed ? 0 : 100} XP</b><span>Your design passed all four practice checks.</span></> : <><b>NOT QUITE — REFINE AND RESUBMIT</b><span>{checks.filter(check => !check.passed).map(check => check.hint).join(' ')}</span></>}</div>}
           </div>
         </div>
       </div>
       <div className="mission-rewards">
-        <div><strong>{progress.xp}</strong><span>YOUR STUDIO XP</span></div>
-        <div><strong>{progress.completed ? '01 / 01' : '00 / 01'}</strong><span>MISSIONS CLEARED</span></div>
+        <div><strong>{progress.xp}</strong><span>PRACTICE XP</span></div>
+        <div><strong>{progress.completed ? '01 / 01' : '00 / 01'}</strong><span>EXERCISES COMPLETE</span></div>
         <div><strong>{progress.attempts}</strong><span>SUBMISSIONS</span></div>
       </div>
     </section>

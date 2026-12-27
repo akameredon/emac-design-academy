@@ -36,7 +36,7 @@ function VisualPractice() {
         <div className="practice-poster" style={{ aspectRatio: format.ratio, background: `linear-gradient(150deg,${palette.colors[0]},#101629 72%)` }}>
           <div className="practice-poster-glow" style={{ background: palette.colors[1] }} />
           <div className="practice-poster-orb" style={{ background: `radial-gradient(circle at 32% 28%,#fff5d9,${palette.colors[2]} 27%,${palette.colors[1]} 72%)` }} />
-          <span className="practice-kicker">STUDIO / 2027</span>
+          <span className="practice-kicker">EMAC / DESIGN STUDY</span>
           <div className="practice-title">MAKE<br/><i>YOUR</i><br/>MARK.</div>
           <div className="practice-lines"><span/><span/><span/></div>
           <span className="practice-index">01 — 06</span>
@@ -109,215 +109,8 @@ async function accountRequest(action: string, body: Record<string, unknown> = {}
   return data;
 }
 
-function JourneyArenaStrip({ moduleTitle, completion }: { moduleTitle: string; completion: number }) {
-  const [arenaStatus, setArenaStatus] = useState<'ready' | 'matching' | 'live'>('ready');
-  const startArena = () => {
-    if (arenaStatus === 'live') {
-      setArenaStatus('ready');
-      return;
-    }
-    setArenaStatus('matching');
-    window.setTimeout(() => setArenaStatus('live'), 900);
-  };
-  return (
-    <section className="journey-arena-strip" aria-label="Creator journey and live practice">
-      <article className="story-beat-panel">
-        <span className="section-overline">NOW PLAYING · EPIC 01</span>
-        <strong>One small twist: the brief changes after the first result.</strong>
-        <small>Study: {moduleTitle}</small>
-      </article>
-      <article className="journey-panel">
-        <div><span className="section-overline">50-BRIEF CLIMB</span><strong>{completion}% READY</strong></div>
-        <div className="journey-track" aria-label={`${completion}% of the current creator journey`}><span style={{ width: `${completion}%` }} /></div>
-        <ol aria-label="Creator levels">
-          <li className="active"><i>1</i><span>Smartphone</span></li>
-          <li><i>2</i><span>Laptop</span></li>
-          <li><i>3</i><span>Master</span></li>
-        </ol>
-      </article>
-      <article className="arena-panel">
-        <div><span className="section-overline">LIVE ARENA</span><strong>{arenaStatus === 'live' ? 'Duel ready' : 'Friday flash duel'}</strong></div>
-        <button type="button" onClick={startArena}>
-          {arenaStatus === 'matching' ? 'Finding rival...' : arenaStatus === 'live' ? 'Return to lobby' : 'Enter arena'}
-        </button>
-      </article>
-    </section>
-  );
-}
-
-function GameWorld({ completion, onReplayEpisode }: { completion: number; onReplayEpisode: () => void }) {
-  const [seconds, setSeconds] = useState(90);
-  const [duelActive, setDuelActive] = useState(false);
-  const [streak, setStreak] = useState(() => {
-    try { return Math.max(1, Number(localStorage.getItem('emac-daily-streak') || 7)); }
-    catch { return 7; }
-  });
-  const [xp, setXp] = useState(() => {
-    try { return Math.max(0, Number(localStorage.getItem('emac-daily-xp') || 320)); }
-    catch { return 320; }
-  });
-  const today = new Date().toISOString().slice(0, 10);
-  const [questDone, setQuestDone] = useState(() => localStorage.getItem('emac-daily-quest-date') === today);
-  const [questMessage, setQuestMessage] = useState('');
-  const [mission, setMission] = useState(1);
-  const [inviteStatus, setInviteStatus] = useState('');
-  const [certificateOpen, setCertificateOpen] = useState(false);
-
-  useEffect(() => {
-    if (!duelActive || seconds <= 0) return;
-    const timer = window.setInterval(() => setSeconds(value => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [duelActive, seconds]);
-
-  useEffect(() => {
-    localStorage.setItem('emac-daily-streak', String(streak));
-    localStorage.setItem('emac-daily-xp', String(xp));
-  }, [streak, xp]);
-
-  const completeQuest = () => {
-    if (questDone) {
-      setQuestMessage('Today’s reward is already claimed.');
-      return;
-    }
-    setQuestDone(true);
-    setQuestMessage('Reward added to your local practice XP.');
-    localStorage.setItem('emac-daily-quest-date', today);
-    setXp(value => value + 120);
-    setStreak(value => value + 1);
-  };
-
-  const inviteSquad = async () => {
-    const text = 'Enter the eMac AI Design Academy and take the same visual challenge as me.';
-    try {
-      if (navigator.share) await navigator.share({ title: 'eMac Squad Challenge', text, url: window.location.href });
-      else {
-        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
-        setInviteStatus('Invite copied');
-      }
-    } catch {
-      setInviteStatus('Invite cancelled');
-    }
-  };
-
-  return (
-    <section className="game-world" aria-label="eMac learning game world">
-      <div className="game-world-head">
-        <div>
-          <span className="section-overline">TODAY · SEASON 01</span>
-          <h2>The 50-brief arena</h2>
-        </div>
-        <div className="game-stat" aria-label={`${streak} day streak and ${xp} XP`}>
-          <strong>🔥 {streak}</strong><span>DAY STREAK</span>
-          <strong>✦ {xp}</strong><span>XP</span>
-        </div>
-      </div>
-
-      <div className="game-world-grid">
-        <article className="episode-card">
-          <div className="episode-visual" aria-label="Cinematic episode preview">
-            <span className="episode-sun" /><span className="episode-orb" /><span className="episode-grid" />
-            <strong>EP. 03</strong>
-            <b>THE BRIEF FIGHTS BACK</b>
-          </div>
-          <div className="episode-copy">
-            <span className="section-overline">TRAGIC-COMEDY COACH</span>
-            <p>“You added a hero. Unfortunately, the hero has no hierarchy.”</p>
-            <button type="button" onClick={onReplayEpisode}>Replay episode</button>
-          </div>
-        </article>
-
-        <article className="duel-card">
-          <div className="duel-head">
-            <span className="section-overline">1V1 FLASH DUEL</span>
-            <strong>{duelActive && seconds > 0 ? `${seconds}s` : seconds === 0 ? 'FINISHED' : seconds < 90 ? 'PAUSED' : 'READY'}</strong>
-          </div>
-          <div className="duel-rivals" aria-label="Two competing visual creators">
-            <div><i>YOU</i><span><b style={{ width: `${completion}%` }} /></span></div>
-            <em>VS</em>
-            <div><i>RIVAL</i><span><b style={{ width: duelActive ? `${Math.max(18, 82 - seconds / 2)}%` : '18%' }} /></span></div>
-          </div>
-          <div className="duel-command">
-            <strong>{seconds === 0 ? 'Time! Submit your strongest result.' : 'Build a 4:5 campaign poster'}</strong>
-            <button type="button" onClick={() => {
-              if (seconds === 0) {
-                setSeconds(90);
-                setDuelActive(true);
-              } else {
-                setDuelActive(value => !value);
-              }
-            }}>
-              {duelActive ? 'PAUSE DUEL' : seconds === 0 ? 'PLAY AGAIN' : seconds < 90 ? 'RESUME DUEL' : 'START DUEL'}
-            </button>
-          </div>
-        </article>
-
-        <article className="quest-card">
-          <span className="section-overline">DAILY QUEST</span>
-          <strong>{questDone ? 'Quest complete' : 'Finish one visual study'}</strong>
-          <div className="quest-reward"><span>+120 XP</span><i className={questDone ? 'claimed' : ''}>{questDone ? '✓' : '✦'}</i></div>
-          <button type="button" onClick={completeQuest}>{questDone ? 'CLAIMED · VIEW STATUS' : 'CLAIM REWARD'}</button>
-          {questMessage && <small role="status">{questMessage}</small>}
-        </article>
-
-        <article className="mission-card">
-          <div className="mission-head"><span className="section-overline">PROJECT BOARD</span><strong>MISSION 0{mission}</strong></div>
-          <ol>
-            {[
-              ['Food launch poster', '4:5 · Brand · 300 DPI'],
-              ['School campaign flyer', 'A4 · Print · CMYK'],
-              ['Mobile app launch card', '1080 · Social · 1:1']
-            ].map(([title, meta], index) => (
-              <li className={mission === index + 1 ? 'active' : ''} key={title}>
-                <button type="button" onClick={() => setMission(index + 1)} aria-pressed={mission === index + 1}>
-                  <i>{mission === index + 1 ? '▶' : '0' + (index + 1)}</i><span><strong>{title}</strong><small>{meta}</small></span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </article>
-
-        <article className="leaderboard-card">
-          <span className="section-overline">REGIONAL LEADERBOARD</span>
-          <ol>
-            <li><i>01</i><strong>AYO_77</strong><span>2,840</span></li>
-            <li><i>02</i><strong>ZARA.K</strong><span>2,610</span></li>
-            <li className="you"><i>03</i><strong>YOU</strong><span>{xp}</span></li>
-          </ol>
-        </article>
-
-        <article className="squad-card">
-          <span className="section-overline">SQUAD LINK</span>
-          <strong>Bring a friend. Face the same brief.</strong>
-          <button type="button" onClick={inviteSquad}>INVITE SQUAD</button>
-          {inviteStatus && <small role="status">{inviteStatus}</small>}
-        </article>
-
-        <article className="certificate-card">
-          <span className="section-overline">MASTER PASS</span>
-          <div className="certificate-seal">e<span>✦</span></div>
-          <strong>{completion >= 100 ? 'Certificate unlocked' : 'Certificate preview'}</strong>
-          <button type="button" onClick={() => setCertificateOpen(value => !value)}>
-            {certificateOpen ? 'HIDE CERTIFICATE' : 'PREVIEW CREDENTIAL'}
-          </button>
-        </article>
-      </div>
-
-      {certificateOpen && (
-        <div className="certificate-preview" role="dialog" aria-modal="true" aria-labelledby="certificate-title">
-          <button type="button" aria-label="Close certificate preview" onClick={() => setCertificateOpen(false)}>×</button>
-          <span className="section-overline">eMac AI Design Academy</span>
-          <h3 id="certificate-title">VISUAL CREATOR</h3>
-          <p>{completion >= 100 ? 'All required studies verified' : 'Complete the studies to unlock'}</p>
-          <div><span>LOCAL PROGRESS</span><strong>{completion}%</strong></div>
-        </div>
-      )}
-    </section>
-  );
-}
-
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
-  const [lessonReplayToken, setLessonReplayToken] = useState(0);
   const [missionProgress, setMissionProgress] = useState<MissionArcadeProgress>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('emac-mission-arcade-v1') || 'null') as MissionArcadeProgress | null;
@@ -484,22 +277,13 @@ export default function App() {
             </div>
           </section>
 
-          <JourneyArenaStrip moduleTitle={current.title} completion={completion} />
-
-          <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} replayToken={lessonReplayToken} />
-          <GameWorld completion={completion} onReplayEpisode={() => {
-            setLessonReplayToken(value => value + 1);
-            document.querySelector('.visual-lesson')?.scrollIntoView({
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-              block: 'center'
-            });
-          }} />
+          <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} />
           <MissionArcade progress={missionProgress} onProgressChange={setMissionProgress} />
           <VisualPractice />
         </section>
       </div>
 
-      <footer className="footer visual-footer"><span>eMac / AI DESIGN</span><span>VISUAL FIRST · PRACTICE LED</span><span>© 2027</span></footer>
+      <footer className="footer visual-footer"><span>eMac / AI DESIGN</span><span>VISUAL FIRST · PRACTICE LED</span><span>© eMac</span></footer>
 
       {accountOpen && (
         <div className="account-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setAccountOpen(false);}}>

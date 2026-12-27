@@ -17,6 +17,12 @@ The lessons are original browser-rendered SVG/CSS animations with selectable sce
 
 3D artwork, glass surfaces, spatial depth and motion are presentation techniques, not separate courses.
 
+## Current capabilities and boundaries
+
+The public academy currently provides six browser-rendered lessons, a visual practice board, one fictional poster-design exercise, local course progress and account-based progress sync when Supabase is configured. The poster exercise and its XP are for practice only; they are not paid client work or cash rewards.
+
+There is no live AI tutor, image-generation integration, matchmaking, leaderboard, verified credential or client marketplace in the learner experience. Future product concepts remain in the roadmap below and are not represented as available features.
+
 ## Next phase: game-powered global academy
 
 The merged visual academy is the foundation. The next product phase is specified in:

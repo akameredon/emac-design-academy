@@ -30,10 +30,9 @@ test('Claude skills and MCP config include OpenUI, web 3D, Lovable and optional 
   assert.match(packageJson.dependencies.three, /^\^0\./);
 });
 
-test('learning UI uses the installed 3D scene and OpenUI renderer with honest offline states', () => {
+test('learning UI uses the installed 3D scene without shipping a disconnected tutor preview', () => {
   const app = read('src/gamified/App.tsx');
   const scene = read('src/gamified/DesignScene.tsx');
-  const tutor = read('src/gamified/OpenUiTutor.tsx');
   const css = read('src/gamified/styles.css');
 
   assert.match(app, /lazy\(\(\) => import\('\.\/DesignScene'\)\)/);
@@ -41,8 +40,7 @@ test('learning UI uses the installed 3D scene and OpenUI renderer with honest of
   assert.match(app, /aria-label="Rotate right"/);
   assert.match(scene, /fallback=\{/);
   assert.match(scene, /onPointerMove=\{handlePointerMove\}/);
-  assert.match(tutor, /createLibrary/);
-  assert.match(tutor, /<Renderer/);
-  assert.match(tutor, /Live AI is not connected/);
+  assert.equal(fs.existsSync(path.join(root, 'src/gamified/OpenUiTutor.tsx')), false);
+  assert.doesNotMatch(css, /openui-preview|openui-disclaimer/);
   assert.match(css, /prefers-reduced-motion/);
 });

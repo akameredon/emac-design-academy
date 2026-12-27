@@ -6,10 +6,13 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('the first playable mission is a practical AI graphic-design poster brief', () => {
+test('the first design exercise is clearly identified as a fictional practice brief', () => {
   const mission = read('src/gamified/MissionArcade.tsx');
-  assert.match(mission, /City Food Festival/);
-  assert.match(mission, /LIVE ARTWORK PREVIEW/);
+  assert.match(mission, /Fictional City Food Festival/);
+  assert.match(mission, /FICTIONAL PRACTICE SCENARIO/);
+  assert.match(mission, /not client work/);
+  assert.match(mission, /YOUR DESIGN/);
+  assert.doesNotMatch(mission, /LIVE BRIEF|LIVE ARTWORK PREVIEW|<span>CLIENT<\/span>/);
   assert.match(mission, /YOUR DESIGN STUDIO/);
   assert.match(mission, /TASTE THE CITY/);
   assert.match(mission, /18—19 JULY/);
@@ -30,8 +33,8 @@ test('mission assessment checks headline, format, call to action and hierarchy',
 test('practice XP is awarded once and is not represented as client earnings', () => {
   const mission = read('src/gamified/MissionArcade.tsx');
   assert.match(mission, /progress\.completed \? progress\.xp : progress\.xp \+ 100/);
-  assert.match(mission, /Practice XP tracks learning progress only/);
-  assert.match(mission, /paid client job/);
+  assert.match(mission, /Practice XP is an in-course progress measure only/);
+  assert.match(mission, /no cash value/);
 });
 
 test('mission progress is stored additively without replacing existing visual course progress', () => {

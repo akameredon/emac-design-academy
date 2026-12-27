@@ -80,48 +80,17 @@ test('visual academy restores account access and syncs new study progress withou
   assert.match(server, /visualModules: Array\.isArray\(progress && progress\.visualModules\)/);
 });
 
-test('Astra learning experience includes cinematic and immediate-action upgrades', () => {
-  const app = read('src/gamified/App.tsx');
-  const player = read('src/gamified/VisualLessonPlayer.tsx');
-  const css = read('src/gamified/styles.css');
-  assert.match(app, /JourneyArenaStrip/);
-  assert.match(app, /50-BRIEF CLIMB/);
-  assert.match(app, /LIVE ARENA/);
-  assert.match(app, /NOW PLAYING/);
-  assert.match(player, /dopamine-burst/);
-  assert.match(player, /SHARE PROOF/);
-  assert.match(css, /@keyframes burst/);
-  assert.match(css, /prefers-reduced-motion/);
-});
-
-test('game world includes ten cohesive progression features', () => {
+test('learning UI does not claim unsupported live game features', () => {
   const app = read('src/gamified/App.tsx');
   const css = read('src/gamified/styles.css');
-  assert.match(app, /function GameWorld/);
-  assert.match(app, /The 50-brief arena/);
-  assert.match(app, /TRAGIC-COMEDY COACH/);
-  assert.match(app, /1V1 FLASH DUEL/);
-  assert.match(app, /DAILY QUEST/);
-  assert.match(app, /PROJECT BOARD/);
-  assert.match(app, /REGIONAL LEADERBOARD/);
-  assert.match(app, /SQUAD LINK/);
-  assert.match(app, /MASTER PASS/);
-  assert.match(app, /DAY STREAK/);
-  assert.match(app, /certificate-preview/);
-  assert.match(css, /\.game-world-grid/);
-  assert.match(css, /@media\(max-width:620px\)/);
-  assert.match(css, /prefers-reduced-motion/);
+  assert.doesNotMatch(app, /JourneyArenaStrip|GameWorld|LIVE ARENA|1V1 FLASH DUEL|REGIONAL LEADERBOARD|MASTER PASS|DAY STREAK/);
+  assert.doesNotMatch(css, /\.game-world-grid|\.certificate-preview|\.journey-arena-strip/);
 });
 
-test('lesson controls remain actionable and episode replay restarts the visual study', () => {
-  const app = read('src/gamified/App.tsx');
+test('lesson controls remain actionable and the lesson can be replayed directly', () => {
   const player = read('src/gamified/VisualLessonPlayer.tsx');
-  assert.match(app, /onClick=\{onReplayEpisode\}/);
-  assert.match(app, /replayToken=\{lessonReplayToken\}/);
-  assert.match(app, /setDuelActive\(value => !value\)/);
-  assert.match(app, /Today’s reward is already claimed/);
-  assert.doesNotMatch(app, /onClick=\{onReplayEpisode\}[^>]*disabled/);
   assert.doesNotMatch(player, /className="lesson-complete" disabled=/);
+  assert.match(player, /aria-label="Replay lesson"/);
+  assert.match(player, /setFrame\(0\)/);
   assert.match(player, /View each scene to finish this study/);
-  assert.match(player, /\[replayToken, reducedMotion\]/);
 });

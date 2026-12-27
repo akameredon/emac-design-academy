@@ -5,7 +5,6 @@ type Props = {
   moduleTitle: string;
   completed: boolean;
   onComplete: () => void;
-  replayToken: number;
 };
 
 const stages = [
@@ -101,7 +100,7 @@ function ArtworkScene({ moduleIndex, frame }: { moduleIndex: number; frame: numb
   );
 }
 
-export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete, replayToken }: Props) {
+export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete }: Props) {
   const [frame, setFrame] = useState(0);
   const [visited, setVisited] = useState<number[]>([0]);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -124,14 +123,6 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
     setCelebrating(false);
     setFinishHint('');
   }, [moduleIndex, reducedMotion]);
-
-  useEffect(() => {
-    setFrame(0);
-    setVisited([0]);
-    setPlaying(!reducedMotion);
-    setCelebrating(false);
-    setFinishHint('');
-  }, [replayToken, reducedMotion]);
 
   const showFrame = (nextFrame: number) => {
     setFrame(nextFrame);
