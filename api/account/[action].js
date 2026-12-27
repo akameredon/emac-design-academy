@@ -44,7 +44,9 @@ module.exports = async function accountHandler(req, res) {
       if (!result || !result.access_token) throw Object.assign(new Error('Email or password is incorrect.'), { status: 401 });
       const user = result.user || await authUser(result.access_token);
       let profile = await profileFor(user, result.access_token);
-      if (body.progress && Object.keys(body.progress).length && !profile.progress || body.progress && Object.keys(body.progress).length && !Object.keys(profile.progress || {}).length) {
+      const hasLocalProgress = body.progress && typeof body.progress === 'object' && Object.keys(body.progress).length > 0;
+      const hasProfileProgress = profile.progress && typeof profile.progress === 'object' && Object.keys(profile.progress).length > 0;
+      if (hasLocalProgress && !hasProfileProgress) {
         const progress = cleanProgress(body.progress);
         const updated = await call('/rest/v1/academy_profiles?id=eq.' + encodeURIComponent(user.id), {
           method: 'PATCH', token: result.access_token, prefer: 'return=representation',

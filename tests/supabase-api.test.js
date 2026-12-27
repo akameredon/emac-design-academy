@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const accountHandler = require('../api/account/[action].js');
 const missionsHandler = require('../api/missions/[action].js');
+const { call, cleanProgress } = require('../lib/supabase');
 
 function resMock() {
   return { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; }, setHeader() {} };
@@ -32,6 +33,72 @@ test('registration provisions a profile and saves initial learner progress', asy
   assert.deepEqual(res.body.progress.pass, [1, 2]);
   assert.deepEqual(res.body.progress.visualModules, ['Write a powerful AI prompt']);
   assert.equal(res.body.session.access_token, 'access-1');
+});
+
+test('new Supabase publishable keys are sent as apikey, not as Bearer JWTs', async t => {
+  process.env.SUPABASE_URL = 'https://academy.example.supabase.co';
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test-key';
+  const requests = [];
+  mockFetch(t, async (url, options = {}) => {
+    requests.push(options);
+    return mockResponse({});
+  });
+
+  await call('/auth/v1/signup', { method: 'POST', body: { email: 'learner@example.com' } });
+  assert.equal(requests[0].headers.apikey, 'sb_publishable_test-key');
+  assert.equal(requests[0].headers.Authorization, undefined);
+});
+
+test('legacy anon JWT and signed-in access tokens remain valid authorization headers', async t => {
+  process.env.SUPABASE_URL = 'https://academy.example.supabase.co';
+  const requests = [];
+  mockFetch(t, async (url, options = {}) => {
+    requests.push(options);
+    return mockResponse({});
+  });
+
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'eyJhbGci.eyJyb2xlIjoiYW5vbiJ9.signature';
+  await call('/rest/v1/academy_profiles');
+  assert.equal(requests[0].headers.Authorization, `Bearer ${process.env.SUPABASE_PUBLISHABLE_KEY}`);
+
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test-key';
+  await call('/rest/v1/academy_profiles', { token: 'user-access-token' });
+  assert.equal(requests[1].headers.Authorization, 'Bearer user-access-token');
+});
+
+test('sign-in exchanges email and password and returns the learner session', async t => {
+  process.env.SUPABASE_URL = 'https://academy.example.supabase.co';
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test-key';
+  const user = { id: '55555555-5555-4555-8555-555555555555', email: 'learner@example.com', user_metadata: { display_name: 'Ada' } };
+  const existingProfile = { id: user.id, name: 'Ada', progress: { visualModules: ['Write a powerful AI prompt'] } };
+  let authRequest;
+  mockFetch(t, async (url, options = {}) => {
+    const path = String(url);
+    if (path.endsWith('/auth/v1/token?grant_type=password')) {
+      authRequest = { headers: options.headers, body: JSON.parse(options.body) };
+      return mockResponse({ access_token: 'signed-in-token', refresh_token: 'refresh-token', user });
+    }
+    if (path.includes('/academy_profiles?')) return mockResponse([existingProfile]);
+    if (path.includes('/academy_designers?')) return mockResponse([]);
+    throw new Error('Unexpected mocked request: ' + path);
+  });
+
+  const res = resMock();
+  await accountHandler({ method: 'POST', query: { action: 'login' }, headers: {}, body: { email: ' LEARNER@example.com ', password: 'secure-password' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(authRequest.body.email, 'learner@example.com');
+  assert.equal(authRequest.body.password, 'secure-password');
+  assert.equal(authRequest.headers.apikey, 'sb_publishable_test-key');
+  assert.equal(authRequest.headers.Authorization, undefined);
+  assert.equal(res.body.session.access_token, 'signed-in-token');
+  assert.deepEqual(res.body.progress.visualModules, ['Write a powerful AI prompt']);
+});
+
+test('profile normalization preserves validated playable mission progress', () => {
+  const progress = cleanProgress({
+    missionArcade: { completed: true, xp: 125, bestScore: 4, attempts: 3, ignored: 'unsafe' }
+  });
+  assert.deepEqual(progress.missionArcade, { completed: true, xp: 125, bestScore: 4, attempts: 3 });
 });
 
 test('designer mission publishing stores an owner-scoped payload', async t => {
