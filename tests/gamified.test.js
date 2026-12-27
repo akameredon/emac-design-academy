@@ -93,3 +93,22 @@ test('Astra learning experience includes cinematic and immediate-action upgrades
   assert.match(css, /@keyframes burst/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test('game world includes ten cohesive progression features', () => {
+  const app = read('src/gamified/App.tsx');
+  const css = read('src/gamified/styles.css');
+  assert.match(app, /function GameWorld/);
+  assert.match(app, /The 50-brief arena/);
+  assert.match(app, /TRAGIC-COMEDY COACH/);
+  assert.match(app, /1V1 FLASH DUEL/);
+  assert.match(app, /DAILY QUEST/);
+  assert.match(app, /PROJECT BOARD/);
+  assert.match(app, /REGIONAL LEADERBOARD/);
+  assert.match(app, /SQUAD LINK/);
+  assert.match(app, /MASTER PASS/);
+  assert.match(app, /DAY STREAK/);
+  assert.match(app, /certificate-preview/);
+  assert.match(css, /\.game-world-grid/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /prefers-reduced-motion/);
+});
