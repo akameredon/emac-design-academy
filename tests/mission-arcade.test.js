@@ -30,7 +30,7 @@ test('mission assessment checks headline, format, call to action and hierarchy',
 test('practice XP is awarded once and is not represented as client earnings', () => {
   const mission = read('src/gamified/MissionArcade.tsx');
   assert.match(mission, /progress\.completed \? progress\.xp : progress\.xp \+ 100/);
-  assert.match(mission, /This is a practice mission/);
+  assert.match(mission, /Practice XP tracks learning progress only/);
   assert.match(mission, /paid client job/);
 });
 
