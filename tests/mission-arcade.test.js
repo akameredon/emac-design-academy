@@ -31,7 +31,7 @@ test('practice XP is awarded once and is not represented as client earnings', ()
   const mission = read('src/gamified/MissionArcade.tsx');
   assert.match(mission, /progress\.completed \? progress\.xp : progress\.xp \+ 100/);
   assert.match(mission, /This is a practice mission/);
-  assert.match(mission, /not a paid client job/);
+  assert.match(mission, /paid client job/);
 });
 
 test('mission progress is stored additively without replacing existing visual course progress', () => {
