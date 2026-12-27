@@ -25,11 +25,12 @@ test('registration provisions a profile and saves initial learner progress', asy
     throw new Error('Unexpected mocked request: ' + path);
   });
   const res = resMock();
-  await accountHandler({ method: 'POST', query: { action: 'register' }, headers: {}, body: { email: user.email, password: 'secure-password', name: 'Ada', progress: { pass: [1, 2, 2] } } }, res);
+  await accountHandler({ method: 'POST', query: { action: 'register' }, headers: {}, body: { email: user.email, password: 'secure-password', name: 'Ada', progress: { pass: [1, 2, 2], visualModules: ['Write a powerful AI prompt'] } } }, res);
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.id, user.id);
   assert.equal(res.body.role, 'learner');
   assert.deepEqual(res.body.progress.pass, [1, 2]);
+  assert.deepEqual(res.body.progress.visualModules, ['Write a powerful AI prompt']);
   assert.equal(res.body.session.access_token, 'access-1');
 });
 

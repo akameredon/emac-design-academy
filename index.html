@@ -1,39 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>eMac AI Design Academy</title>
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/animations.css">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<script>
-  if (!new URLSearchParams(location.search).has('legacy')) {
-    location.replace('gamified.html' + location.search + location.hash);
-  }
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="eMac AI Design Academy — visual-first AI graphic design learning.">
+  <title>eMac AI Design Academy</title>
+  <meta http-equiv="refresh" content="0;url=/gamified.html">
+  <script>location.replace('/gamified.html' + location.search + location.hash);</script>
 </head>
-<body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="wrap">
-<header aria-label="eMac AI Design Academy header"><div><b>✦ eMac AI Design Academy</b> <span class="demo">VISUAL LEARNING</span></div><div><span class="pill" aria-label="Completed projects">⭐<span id="stars">0</span></span></div></header>
-<main id="main-content" tabindex="-1"><div id="v"></div></main>
-</div>
-<div id="status" class="sr-only" role="status" aria-live="polite"></div>
-<nav id="nav" aria-label="Primary navigation"></nav>
-<script src="js/lessons.js"></script>
-<script src="js/story.js"></script>
-<script src="js/share.js"></script>
-<script src="js/judge.js"></script>
-<script src="js/season.js"></script>
-<script src="js/bosses.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/match.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
-<script src="js/app.js"></script>
-<script src="js/studio.js"></script>
-<script src="js/arena.js"></script>
-<script src="js/world.js"></script>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#080b16;color:#f5f6fc;font:14px system-ui,sans-serif">
+  <a href="/gamified.html">Open eMac AI Design Academy</a>
 </body>
 </html>

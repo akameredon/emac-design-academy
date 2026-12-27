@@ -47,3 +47,6 @@ jobs:
           node --check .lovable-plugin/server.js
       - name: Run tests
         run: npm test
+      - name: Build visual learning app (Node 20)
+        if: matrix.node-version == 20
+        run: npm run build:gamified

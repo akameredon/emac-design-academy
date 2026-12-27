@@ -124,6 +124,7 @@ function safeProgress(progress) {
     arenaWins: Math.max(0, Math.min(100000, Number(progress && progress.arenaWins) || 0)),
     analyticsEnabled: !!(progress && progress.analyticsEnabled),
     activity: Array.isArray(progress && progress.activity) ? progress.activity.slice(0, 100) : [],
+    visualModules: Array.isArray(progress && progress.visualModules) ? [...new Set(progress.visualModules.filter(item => typeof item === 'string').map(item => item.slice(0, 100)))].slice(0, 6) : [],
     lastPlayed: text(progress && progress.lastPlayed), streak: Math.max(0, Math.min(36500, Number(progress && progress.streak) || 0))
   };
 }
