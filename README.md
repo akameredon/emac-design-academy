@@ -17,6 +17,15 @@ The lessons are original browser-rendered SVG/CSS animations with selectable sce
 
 3D artwork, glass surfaces, spatial depth and motion are presentation techniques, not separate courses.
 
+## Next phase: game-powered global academy
+
+The merged visual academy is the foundation. The next product phase is specified in:
+
+- [Game-powered global product blueprint](docs/GAME_POWERED_GLOBAL_PRODUCT_BLUEPRINT.md)
+- [50 eight-minute build sprints](docs/50_EIGHT_MINUTE_BUILD_SPRINTS.md)
+
+These documents define the proposed tragic-comedy story mode, 50-brief smartphone curriculum, instant practice loop, XP and progression, multiplayer arena, professional pre-flight QA, funded client marketplace, creator career ladder, laptop reserve, instructor economy and global scale plan. They are a roadmap, not a claim that those future systems are already live.
+
 ## Run and test
 
 - Install dependencies: `npm ci`
