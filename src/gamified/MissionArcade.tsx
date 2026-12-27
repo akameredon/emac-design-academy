@@ -25,7 +25,7 @@ const scoreBrief = (headline: string, format: string, cta: string, hierarchy: st
   { label: 'Strong visual hierarchy', passed: hierarchy === 'headline-first', hint: 'Make the main message the first thing people notice.' }
 ];
 
-async function buildMissionProofCard(headline: string, score: number, attempts: number): Promise<File> {
+async function buildMissionProofCard(headline: string, score: number, attempts: number, xpAward: number): Promise<File> {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
@@ -71,7 +71,7 @@ async function buildMissionProofCard(headline: string, score: number, attempts: 
   context.fillText(String(score) + '/4', 86, 950);
   context.fillStyle = '#f2c66d';
   context.font = '700 48px Arial, sans-serif';
-  context.fillText('+100 PRACTICE XP', 92, 1050);
+  context.fillText('+' + String(xpAward) + ' PRACTICE XP', 92, 1050);
   context.fillStyle = 'rgba(255,248,233,.72)';
   context.font = '400 25px Arial, sans-serif';
   context.fillText('SUBMISSIONS: ' + String(attempts) + '  •  KEEP CREATING', 92, 1145);
@@ -101,7 +101,7 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
     setSharing(true);
     setShareMessage('');
     try {
-      const file = await buildMissionProofCard(headline, score, progress.attempts);
+      const file = await buildMissionProofCard(headline, score, progress.attempts, progress.completed ? 0 : 100);
       const shareData = { files: [file], title: 'My eMac Design Mission', text: 'I completed a visual AI graphic-design practice mission at eMac Design Academy.' };
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share(shareData);
