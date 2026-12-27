@@ -1,0 +1,6 @@
+# Participant Acquisition Funnel
+Journey: advert/referral → /join.html → registration → Paystack checkout for ₦1,000 NGN → server-side verification → paid enrolment.
+The enrolment table is the source of truth. A redirect, browser event or registration is never counted as a paid participant.
+Public clients cannot read or write the enrolment ledger. The Edge Function uses the Supabase platform service-role key server-side and verifies Paystack signatures and transaction status before marking a row paid. The amount and currency are checked against the fixed 100000 kobo NGN fee. Paid updates are idempotent.
+Required Edge Function secrets: PAYSTACK_SECRET_KEY (same key already configured in Vercel), ACADEMY_SITE_URL (https://emac-design-academy.vercel.app), ACADEMY_ALLOWED_ORIGIN (https://emac-design-academy.vercel.app). Supabase supplies SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to Edge Functions automatically.
+Launch steps: apply the migration; deploy function named enrolment; set the three secrets; configure the Paystack webhook URL to https://bgjixzapljacgevcbnsq.supabase.co/functions/v1/enrolment; test success, failure, abandonment, duplicate and mismatched amount; verify the database row changes to paid only after server verification. Confirm training-access handoff before advertising.
