@@ -39,12 +39,16 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
 
   const submit = () => {
     setSubmitted(true);
-    if (!passed) return;
+    const attempts = progress.attempts + 1;
+    if (!passed) {
+      onProgressChange({ ...progress, attempts });
+      return;
+    }
     onProgressChange({
       completed: true,
       xp: progress.completed ? progress.xp : progress.xp + 100,
       bestScore: Math.max(progress.bestScore, score),
-      attempts: progress.attempts + 1
+      attempts
     });
   };
 
