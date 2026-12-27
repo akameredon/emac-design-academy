@@ -112,3 +112,16 @@ test('game world includes ten cohesive progression features', () => {
   assert.match(css, /@media\(max-width:620px\)/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test('lesson controls remain actionable and episode replay restarts the visual study', () => {
+  const app = read('src/gamified/App.tsx');
+  const player = read('src/gamified/VisualLessonPlayer.tsx');
+  assert.match(app, /onClick=\{onReplayEpisode\}/);
+  assert.match(app, /replayToken=\{lessonReplayToken\}/);
+  assert.match(app, /setDuelActive\(value => !value\)/);
+  assert.match(app, /Today’s reward is already claimed/);
+  assert.doesNotMatch(app, /onClick=\{onReplayEpisode\}[^>]*disabled/);
+  assert.doesNotMatch(player, /className="lesson-complete" disabled=/);
+  assert.match(player, /View each scene to finish this study/);
+  assert.match(player, /\[replayToken, reducedMotion\]/);
+});

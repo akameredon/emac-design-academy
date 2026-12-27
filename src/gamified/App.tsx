@@ -112,6 +112,10 @@ async function accountRequest(action: string, body: Record<string, unknown> = {}
 function JourneyArenaStrip({ moduleTitle, completion }: { moduleTitle: string; completion: number }) {
   const [arenaStatus, setArenaStatus] = useState<'ready' | 'matching' | 'live'>('ready');
   const startArena = () => {
+    if (arenaStatus === 'live') {
+      setArenaStatus('ready');
+      return;
+    }
     setArenaStatus('matching');
     window.setTimeout(() => setArenaStatus('live'), 900);
   };
@@ -133,15 +137,15 @@ function JourneyArenaStrip({ moduleTitle, completion }: { moduleTitle: string; c
       </article>
       <article className="arena-panel">
         <div><span className="section-overline">LIVE ARENA</span><strong>{arenaStatus === 'live' ? 'Duel ready' : 'Friday flash duel'}</strong></div>
-        <button type="button" onClick={startArena} disabled={arenaStatus !== 'ready'}>
-          {arenaStatus === 'matching' ? 'Finding rival...' : arenaStatus === 'live' ? 'Match ready' : 'Enter arena'}
+        <button type="button" onClick={startArena}>
+          {arenaStatus === 'matching' ? 'Finding rival...' : arenaStatus === 'live' ? 'Return to lobby' : 'Enter arena'}
         </button>
       </article>
     </section>
   );
 }
 
-function GameWorld({ completion }: { completion: number }) {
+function GameWorld({ completion, onReplayEpisode }: { completion: number; onReplayEpisode: () => void }) {
   const [seconds, setSeconds] = useState(90);
   const [duelActive, setDuelActive] = useState(false);
   const [streak, setStreak] = useState(() => {
@@ -152,7 +156,9 @@ function GameWorld({ completion }: { completion: number }) {
     try { return Math.max(0, Number(localStorage.getItem('emac-daily-xp') || 320)); }
     catch { return 320; }
   });
-  const [questDone, setQuestDone] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+  const [questDone, setQuestDone] = useState(() => localStorage.getItem('emac-daily-quest-date') === today);
+  const [questMessage, setQuestMessage] = useState('');
   const [mission, setMission] = useState(1);
   const [inviteStatus, setInviteStatus] = useState('');
   const [certificateOpen, setCertificateOpen] = useState(false);
@@ -169,8 +175,13 @@ function GameWorld({ completion }: { completion: number }) {
   }, [streak, xp]);
 
   const completeQuest = () => {
-    if (questDone) return;
+    if (questDone) {
+      setQuestMessage('Today’s reward is already claimed.');
+      return;
+    }
     setQuestDone(true);
+    setQuestMessage('Reward added to your local practice XP.');
+    localStorage.setItem('emac-daily-quest-date', today);
     setXp(value => value + 120);
     setStreak(value => value + 1);
   };
@@ -211,14 +222,14 @@ function GameWorld({ completion }: { completion: number }) {
           <div className="episode-copy">
             <span className="section-overline">TRAGIC-COMEDY COACH</span>
             <p>“You added a hero. Unfortunately, the hero has no hierarchy.”</p>
-            <button type="button" onClick={() => setSeconds(90)}>Replay episode</button>
+            <button type="button" onClick={onReplayEpisode}>Replay episode</button>
           </div>
         </article>
 
         <article className="duel-card">
           <div className="duel-head">
             <span className="section-overline">1V1 FLASH DUEL</span>
-            <strong>{duelActive ? `${seconds}s` : 'READY'}</strong>
+            <strong>{duelActive && seconds > 0 ? `${seconds}s` : seconds === 0 ? 'FINISHED' : seconds < 90 ? 'PAUSED' : 'READY'}</strong>
           </div>
           <div className="duel-rivals" aria-label="Two competing visual creators">
             <div><i>YOU</i><span><b style={{ width: `${completion}%` }} /></span></div>
@@ -227,8 +238,15 @@ function GameWorld({ completion }: { completion: number }) {
           </div>
           <div className="duel-command">
             <strong>{seconds === 0 ? 'Time! Submit your strongest result.' : 'Build a 4:5 campaign poster'}</strong>
-            <button type="button" onClick={() => { setSeconds(90); setDuelActive(true); }} disabled={duelActive && seconds > 0}>
-              {duelActive && seconds > 0 ? 'DUEL LIVE' : seconds === 0 ? 'PLAY AGAIN' : 'START DUEL'}
+            <button type="button" onClick={() => {
+              if (seconds === 0) {
+                setSeconds(90);
+                setDuelActive(true);
+              } else {
+                setDuelActive(value => !value);
+              }
+            }}>
+              {duelActive ? 'PAUSE DUEL' : seconds === 0 ? 'PLAY AGAIN' : seconds < 90 ? 'RESUME DUEL' : 'START DUEL'}
             </button>
           </div>
         </article>
@@ -237,7 +255,8 @@ function GameWorld({ completion }: { completion: number }) {
           <span className="section-overline">DAILY QUEST</span>
           <strong>{questDone ? 'Quest complete' : 'Finish one visual study'}</strong>
           <div className="quest-reward"><span>+120 XP</span><i className={questDone ? 'claimed' : ''}>{questDone ? '✓' : '✦'}</i></div>
-          <button type="button" onClick={completeQuest} disabled={questDone}>{questDone ? 'CLAIMED' : 'CLAIM REWARD'}</button>
+          <button type="button" onClick={completeQuest}>{questDone ? 'CLAIMED · VIEW STATUS' : 'CLAIM REWARD'}</button>
+          {questMessage && <small role="status">{questMessage}</small>}
         </article>
 
         <article className="mission-card">
@@ -298,6 +317,7 @@ function GameWorld({ completion }: { completion: number }) {
 
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
+  const [lessonReplayToken, setLessonReplayToken] = useState(0);
   const [missionProgress, setMissionProgress] = useState<MissionArcadeProgress>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('emac-mission-arcade-v1') || 'null') as MissionArcadeProgress | null;
@@ -466,8 +486,14 @@ export default function App() {
 
           <JourneyArenaStrip moduleTitle={current.title} completion={completion} />
 
-          <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} />
-          <GameWorld completion={completion} />
+          <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} replayToken={lessonReplayToken} />
+          <GameWorld completion={completion} onReplayEpisode={() => {
+            setLessonReplayToken(value => value + 1);
+            document.querySelector('.visual-lesson')?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+              block: 'center'
+            });
+          }} />
           <MissionArcade progress={missionProgress} onProgressChange={setMissionProgress} />
           <VisualPractice />
         </section>

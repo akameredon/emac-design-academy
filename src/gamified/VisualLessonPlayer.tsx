@@ -5,6 +5,7 @@ type Props = {
   moduleTitle: string;
   completed: boolean;
   onComplete: () => void;
+  replayToken: number;
 };
 
 const stages = [
@@ -100,13 +101,14 @@ function ArtworkScene({ moduleIndex, frame }: { moduleIndex: number; frame: numb
   );
 }
 
-export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete }: Props) {
+export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComplete, replayToken }: Props) {
   const [frame, setFrame] = useState(0);
   const [visited, setVisited] = useState<number[]>([0]);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [shareStatus, setShareStatus] = useState('');
   const [celebrating, setCelebrating] = useState(false);
+  const [finishHint, setFinishHint] = useState('');
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -119,7 +121,17 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
     setFrame(0);
     setVisited([0]);
     setPlaying(!reducedMotion);
+    setCelebrating(false);
+    setFinishHint('');
   }, [moduleIndex, reducedMotion]);
+
+  useEffect(() => {
+    setFrame(0);
+    setVisited([0]);
+    setPlaying(!reducedMotion);
+    setCelebrating(false);
+    setFinishHint('');
+  }, [replayToken, reducedMotion]);
 
   const showFrame = (nextFrame: number) => {
     setFrame(nextFrame);
@@ -140,6 +152,14 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
 
   const canComplete = visited.length === 4;
   const finishLesson = () => {
+    if (!canComplete && !completed) {
+      const nextUnseen = [0, 1, 2, 3].find(index => !visited.includes(index));
+      setFinishHint('View each scene to finish this study. Jumped to the next scene.');
+      setPlaying(false);
+      if (nextUnseen !== undefined) showFrame(nextUnseen);
+      return;
+    }
+    setFinishHint('');
     onComplete();
     setCelebrating(true);
     if ('vibrate' in navigator) navigator.vibrate?.([35, 25, 60]);
@@ -174,10 +194,11 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
         <button type="button" className="secondary-button" onClick={()=>setPlaying(value=>!value)} aria-label={playing?'Pause animation':'Play animation'}>{playing?'Ⅱ':'▶'}</button>
         <button type="button" className="secondary-button" onClick={()=>showFrame(0)} aria-label="Replay lesson">↺</button>
         <button type="button" className="primary-button" onClick={()=>showFrame((frame+1)%4)} aria-label="Next lesson scene">→</button>
-        <button type="button" className="lesson-complete" disabled={!canComplete && !completed} onClick={finishLesson}>{completed?'✓':'FINISH'}</button>
+        <button type="button" className="lesson-complete" onClick={finishLesson}>{completed?'✓':'FINISH'}</button>
         {completed && <button type="button" className="lesson-share" onClick={shareProof}>SHARE PROOF</button>}
       </div>
       {shareStatus && <p className="lesson-share-status" role="status">{shareStatus}</p>}
+      {finishHint && <p className="lesson-share-status" role="status">{finishHint}</p>}
       {celebrating && <div className="dopamine-burst" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} />)}</div>}
       <div className="visual-lesson-progress" role="progressbar" aria-label="Lesson scenes viewed" aria-valuemin={0} aria-valuemax={4} aria-valuenow={visited.length}><span style={{width:`${visited.length*25}%`}}/></div>
     </section>
