@@ -25,6 +25,64 @@ const scoreBrief = (headline: string, format: string, cta: string, hierarchy: st
   { label: 'Strong visual hierarchy', passed: hierarchy === 'headline-first', hint: 'Make the main message the first thing people notice.' }
 ];
 
+async function buildMissionProofCard(headline: string, score: number, attempts: number): Promise<File> {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Your browser could not prepare the proof card.');
+  const background = context.createLinearGradient(0, 0, 1080, 1350);
+  background.addColorStop(0, '#0b1228');
+  background.addColorStop(0.58, '#172b55');
+  background.addColorStop(1, '#090d1b');
+  context.fillStyle = background;
+  context.fillRect(0, 0, 1080, 1350);
+  const glow = context.createRadialGradient(850, 280, 10, 850, 280, 440);
+  glow.addColorStop(0, 'rgba(93, 210, 225, .42)');
+  glow.addColorStop(1, 'rgba(93, 210, 225, 0)');
+  context.fillStyle = glow;
+  context.fillRect(390, 0, 690, 760);
+  context.strokeStyle = 'rgba(242, 198, 109, .48)';
+  context.lineWidth = 3;
+  context.strokeRect(54, 54, 972, 1242);
+  context.fillStyle = '#f2c66d';
+  context.font = '700 34px Arial, sans-serif';
+  context.fillText('eMac  /  AI DESIGN ACADEMY', 92, 142);
+  context.fillStyle = '#8fe2eb';
+  context.font = '700 25px Arial, sans-serif';
+  context.fillText('CREATOR PROOF  •  MISSION 001', 92, 260);
+  context.fillStyle = '#fff8e9';
+  context.font = '800 82px Arial, sans-serif';
+  const safeHeadline = headline.trim().slice(0, 28) || 'TASTE THE CITY';
+  context.fillText(safeHeadline, 92, 470, 880);
+  context.fillStyle = 'rgba(255, 248, 233, .72)';
+  context.font = '400 34px Arial, sans-serif';
+  context.fillText('CITY FOOD FESTIVAL  /  DESIGN PRACTICE', 92, 545);
+  context.strokeStyle = 'rgba(255,255,255,.18)';
+  context.beginPath();
+  context.moveTo(92, 650);
+  context.lineTo(988, 650);
+  context.stroke();
+  context.fillStyle = '#8fe2eb';
+  context.font = '700 28px Arial, sans-serif';
+  context.fillText('BRIEF CHECK', 92, 760);
+  context.fillStyle = '#fff8e9';
+  context.font = '800 170px Arial, sans-serif';
+  context.fillText(String(score) + '/4', 86, 950);
+  context.fillStyle = '#f2c66d';
+  context.font = '700 48px Arial, sans-serif';
+  context.fillText('+100 PRACTICE XP', 92, 1050);
+  context.fillStyle = 'rgba(255,248,233,.72)';
+  context.font = '400 25px Arial, sans-serif';
+  context.fillText('SUBMISSIONS: ' + String(attempts) + '  •  KEEP CREATING', 92, 1145);
+  context.fillStyle = '#fff8e9';
+  context.font = '700 22px Arial, sans-serif';
+  context.fillText('PRACTICE MISSION — NOT PAID CLIENT WORK OR A PROFESSIONAL CREDENTIAL', 92, 1230, 890);
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(value => value ? resolve(value) : reject(new Error('The proof card could not be exported.')), 'image/png');
+  });
+  return new File([blob], 'emac-mission-001-proof.png', { type: 'image/png' });
+}
 export function MissionArcade({ progress, onProgressChange }: Props) {
   const [headline, setHeadline] = useState('TASTE THE CITY');
   const [cta, setCta] = useState('GET YOUR PASS');
@@ -32,11 +90,40 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
   const [hierarchy, setHierarchy] = useState('headline-first');
   const [paletteIndex, setPaletteIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState('');
   const palette = palettes[paletteIndex];
   const checks = useMemo(() => scoreBrief(headline, format, cta, hierarchy), [headline, format, cta, hierarchy]);
   const score = checks.filter(check => check.passed).length;
   const passed = score === checks.length;
 
+  const shareProof = async () => {
+    setSharing(true);
+    setShareMessage('');
+    try {
+      const file = await buildMissionProofCard(headline, score, progress.attempts);
+      const shareData = { files: [file], title: 'My eMac Design Mission', text: 'I completed a visual AI graphic-design practice mission at eMac Design Academy.' };
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share(shareData);
+        setShareMessage('Your proof card was shared.');
+      } else {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setShareMessage('Your proof card was downloaded. You can now post it to your social profiles.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setShareMessage(error instanceof Error ? error.message : 'Proof-card sharing is unavailable in this browser.');
+    } finally {
+      setSharing(false);
+    }
+  };
   const submit = () => {
     setSubmitted(true);
     const attempts = progress.attempts + 1;
@@ -108,6 +195,12 @@ export function MissionArcade({ progress, onProgressChange }: Props) {
           </div>
           <button className="mission-submit" type="button" onClick={submit}>SUBMIT DESIGN <span>↗</span></button>
           <p className="mission-note">Practice XP is an in-course progress measure only; it has no cash value.</p>
+          {submitted && passed && <div className="mission-share-row">
+            <button className="mission-share-button" type="button" onClick={shareProof} disabled={sharing}>
+              {sharing ? 'PREPARING PROOF…' : 'SHARE YOUR PROOF CARD'} <span>↗</span>
+            </button>
+            <p className="mission-share-message" aria-live="polite">{shareMessage}</p>
+          </div>}
         </div>
 
         <div className="mission-preview-column">
