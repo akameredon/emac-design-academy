@@ -20,6 +20,6 @@ create table if not exists public.academy_enrolments (
 );
 create index if not exists academy_enrolments_created_idx on public.academy_enrolments(created_at desc);
 create index if not exists academy_enrolments_status_created_idx on public.academy_enrolments(status, created_at desc);
-create index if not exists academy_enrolments_email_idx on public.academy_enrolments(lower(email));
+create unique index if not exists academy_enrolments_active_email_uidx on public.academy_enrolments(lower(email)) where status in ('registered','payment_pending','paid');
 alter table public.academy_enrolments enable row level security;
 revoke all on public.academy_enrolments from anon, authenticated;
