@@ -105,6 +105,8 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
   const [visited, setVisited] = useState<number[]>([0]);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [shareStatus, setShareStatus] = useState('');
+  const [celebrating, setCelebrating] = useState(false);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -137,6 +139,23 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
   }, [playing, reducedMotion, moduleIndex]);
 
   const canComplete = visited.length === 4;
+  const finishLesson = () => {
+    onComplete();
+    setCelebrating(true);
+    if ('vibrate' in navigator) navigator.vibrate?.([35, 25, 60]);
+  };
+  const shareProof = async () => {
+    const text = `I completed “${moduleTitle}” in the eMac AI Design Academy visual studio.`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'eMac AI Design Academy', text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setShareStatus('Copied to clipboard');
+      }
+    } catch {
+      setShareStatus('Sharing cancelled');
+    }
+  };
   return (
     <section className="visual-lesson glass-panel" aria-label={`Animated visual lesson: ${moduleTitle}`}>
       <div className="visual-lesson-head">
@@ -155,8 +174,11 @@ export function VisualLessonPlayer({ moduleIndex, moduleTitle, completed, onComp
         <button type="button" className="secondary-button" onClick={()=>setPlaying(value=>!value)} aria-label={playing?'Pause animation':'Play animation'}>{playing?'Ⅱ':'▶'}</button>
         <button type="button" className="secondary-button" onClick={()=>showFrame(0)} aria-label="Replay lesson">↺</button>
         <button type="button" className="primary-button" onClick={()=>showFrame((frame+1)%4)} aria-label="Next lesson scene">→</button>
-        <button type="button" className="lesson-complete" disabled={!canComplete && !completed} onClick={onComplete}>{completed?'✓':'FINISH'}</button>
+        <button type="button" className="lesson-complete" disabled={!canComplete && !completed} onClick={finishLesson}>{completed?'✓':'FINISH'}</button>
+        {completed && <button type="button" className="lesson-share" onClick={shareProof}>SHARE PROOF</button>}
       </div>
+      {shareStatus && <p className="lesson-share-status" role="status">{shareStatus}</p>}
+      {celebrating && <div className="dopamine-burst" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} />)}</div>}
       <div className="visual-lesson-progress" role="progressbar" aria-label="Lesson scenes viewed" aria-valuemin={0} aria-valuemax={4} aria-valuenow={visited.length}><span style={{width:`${visited.length*25}%`}}/></div>
     </section>
   );

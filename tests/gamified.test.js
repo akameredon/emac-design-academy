@@ -79,3 +79,17 @@ test('visual academy restores account access and syncs new study progress withou
   assert.match(api, /visualModules: Array\.isArray\(progress\.visualModules\)/);
   assert.match(server, /visualModules: Array\.isArray\(progress && progress\.visualModules\)/);
 });
+
+test('Astra learning experience includes cinematic and immediate-action upgrades', () => {
+  const app = read('src/gamified/App.tsx');
+  const player = read('src/gamified/VisualLessonPlayer.tsx');
+  const css = read('src/gamified/styles.css');
+  assert.match(app, /JourneyArenaStrip/);
+  assert.match(app, /50-BRIEF CLIMB/);
+  assert.match(app, /LIVE ARENA/);
+  assert.match(app, /NOW PLAYING/);
+  assert.match(player, /dopamine-burst/);
+  assert.match(player, /SHARE PROOF/);
+  assert.match(css, /@keyframes burst/);
+  assert.match(css, /prefers-reduced-motion/);
+});

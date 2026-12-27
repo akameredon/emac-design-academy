@@ -108,6 +108,38 @@ async function accountRequest(action: string, body: Record<string, unknown> = {}
   return data;
 }
 
+function JourneyArenaStrip({ moduleTitle, completion }: { moduleTitle: string; completion: number }) {
+  const [arenaStatus, setArenaStatus] = useState<'ready' | 'matching' | 'live'>('ready');
+  const startArena = () => {
+    setArenaStatus('matching');
+    window.setTimeout(() => setArenaStatus('live'), 900);
+  };
+  return (
+    <section className="journey-arena-strip" aria-label="Creator journey and live practice">
+      <article className="story-beat-panel">
+        <span className="section-overline">NOW PLAYING · EPIC 01</span>
+        <strong>One small twist: the brief changes after the first result.</strong>
+        <small>Study: {moduleTitle}</small>
+      </article>
+      <article className="journey-panel">
+        <div><span className="section-overline">50-BRIEF CLIMB</span><strong>{completion}% READY</strong></div>
+        <div className="journey-track" aria-label={`${completion}% of the current creator journey`}><span style={{ width: `${completion}%` }} /></div>
+        <ol aria-label="Creator levels">
+          <li className="active"><i>1</i><span>Smartphone</span></li>
+          <li><i>2</i><span>Laptop</span></li>
+          <li><i>3</i><span>Master</span></li>
+        </ol>
+      </article>
+      <article className="arena-panel">
+        <div><span className="section-overline">LIVE ARENA</span><strong>{arenaStatus === 'live' ? 'Duel ready' : 'Friday flash duel'}</strong></div>
+        <button type="button" onClick={startArena} disabled={arenaStatus !== 'ready'}>
+          {arenaStatus === 'matching' ? 'Finding rival...' : arenaStatus === 'live' ? 'Match ready' : 'Enter arena'}
+        </button>
+      </article>
+    </section>
+  );
+}
+
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
   const [account, setAccount] = useState<AccountRecord | null>(null);
@@ -260,6 +292,8 @@ export default function App() {
               ))}
             </div>
           </section>
+
+          <JourneyArenaStrip moduleTitle={current.title} completion={completion} />
 
           <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} />
           <VisualPractice />
