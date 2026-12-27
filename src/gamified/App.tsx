@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { MissionArcade, type MissionArcadeProgress } from './MissionArcade';
 import { VisualLessonPlayer } from './VisualLessonPlayer';
 
 const DesignScene = lazy(() => import('./DesignScene'));
@@ -297,6 +298,13 @@ function GameWorld({ completion }: { completion: number }) {
 
 export default function App() {
   const [activeModule, setActiveModule] = useState(0);
+  const [missionProgress, setMissionProgress] = useState<MissionArcadeProgress>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('emac-mission-arcade-v1') || 'null') as MissionArcadeProgress | null;
+      if (saved && typeof saved.completed === 'boolean' && typeof saved.xp === 'number' && typeof saved.bestScore === 'number' && typeof saved.attempts === 'number') return saved;
+    } catch { /* Keep the initial local mission state. */ }
+    return { completed: false, xp: 0, bestScore: 0, attempts: 0 };
+  });
   const [account, setAccount] = useState<AccountRecord | null>(null);
   const [accountReady, setAccountReady] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -321,6 +329,10 @@ export default function App() {
   }, [completed]);
 
   useEffect(() => {
+    localStorage.setItem('emac-mission-arcade-v1', JSON.stringify(missionProgress));
+  }, [missionProgress]);
+
+  useEffect(() => {
     let active = true;
     accountRequest('me').then(result => {
       if (!active) return;
@@ -329,6 +341,8 @@ export default function App() {
         ? result.progress.visualModules.filter((item): item is string => typeof item === 'string')
         : [];
       if (remote.length) setCompleted(current => [...new Set([...current, ...remote])]);
+      const remoteMission = result.progress?.missionArcade as Partial<MissionArcadeProgress> | undefined;
+      if (remoteMission && typeof remoteMission.completed === 'boolean' && typeof remoteMission.xp === 'number' && typeof remoteMission.bestScore === 'number' && typeof remoteMission.attempts === 'number') setMissionProgress(remoteMission as MissionArcadeProgress);
     }).catch(() => {
       if (active) setAccount(null);
     }).finally(() => {
@@ -343,7 +357,7 @@ export default function App() {
     const timer = window.setTimeout(() => {
       accountRequest('save', {
         name: account.name,
-        progress: { ...(account.progress || {}), visualModules: completed }
+        progress: { ...(account.progress || {}), visualModules: completed, missionArcade: missionProgress }
       }).then(result => {
         if (active) setAccount(result);
       }).catch(error => {
@@ -354,7 +368,7 @@ export default function App() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [completed, account?.id, accountReady]);
+  }, [completed, missionProgress, account?.id, accountReady]);
 
   const submitAccount = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -365,7 +379,7 @@ export default function App() {
         email: accountEmail.trim(),
         password: accountPassword,
         name: accountName,
-        progress: { visualModules: completed }
+        progress: { visualModules: completed, missionArcade: missionProgress }
       });
       if (result.verificationRequired) {
         setAccountMessage('Account created. Verify your email, then sign in.');
@@ -378,6 +392,8 @@ export default function App() {
         ? result.progress.visualModules.filter((item): item is string => typeof item === 'string')
         : [];
       setCompleted(current => [...new Set([...current, ...remote])]);
+      const remoteMission = result.progress?.missionArcade as Partial<MissionArcadeProgress> | undefined;
+      if (remoteMission && typeof remoteMission.completed === 'boolean' && typeof remoteMission.xp === 'number' && typeof remoteMission.bestScore === 'number' && typeof remoteMission.attempts === 'number') setMissionProgress(remoteMission as MissionArcadeProgress);
       setAccountPassword('');
       setAccountMessage('Signed in · progress sync active');
     } catch (error) {
@@ -452,6 +468,7 @@ export default function App() {
 
           <VisualLessonPlayer moduleIndex={activeModule} moduleTitle={current.title} onComplete={markComplete} completed={completed.includes(current.title)} />
           <GameWorld completion={completion} />
+          <MissionArcade progress={missionProgress} onProgressChange={setMissionProgress} />
           <VisualPractice />
         </section>
       </div>
