@@ -98,6 +98,7 @@ test('lesson controls remain actionable and the lesson can be replayed directly'
 test('a passed practice mission creates an honest, shareable proof card', () => {
   const arcade = read('src/gamified/MissionArcade.tsx');
   assert.match(arcade, /buildMissionProofCard/);
+  assert.match(arcade, /progress\.completed \? 0 : 100/);
   assert.match(arcade, /navigator\.share/);
   assert.match(arcade, /link\.download/);
   assert.match(arcade, /PRACTICE MISSION — NOT PAID CLIENT WORK/);
